@@ -3,28 +3,37 @@
 
 <section class="ba-page-header">
   <div class="ba-container">
-    <span class="ba-badge ba-badge--accent">{{ if eq .Kind "term" }}# {{ .Title }}{{ else }}{{ .Title }}{{ end }}</span>
+    <span class="ba-badge ba-badge--accent">
+      {{ if eq .Kind "term" }}# {{ .Title }}{{ else }}{{ .Title }}{{ end }}
+    </span>
     <h1 class="ba-page-header__title">{{ .Title }}</h1>
     {{ with .Description }}
       <p class="ba-page-header__desc">{{ . }}</p>
     {{ end }}
     {{ if gt (len .Pages) 0 }}
       {{ $latest := (index (sort .Pages "Date" "desc") 0).Date }}
-      <p style="margin: 14px 0 0; font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono);">
-        {{ if $isZh }}
-          共收录 {{ len .Pages }} 篇内容{{ if not $latest.IsZero }} · 最近更新于 {{ $latest.Format "2006-01-02" }}{{ end }}
-        {{ else }}
-          {{ len .Pages }} entries{{ if not $latest.IsZero }} · Last updated {{ $latest.Format "2006-01-02" }}{{ end }}
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: 18px;">
+        <p style="margin: 0; font-size: 0.84rem; color: var(--text-muted); font-family: var(--font-mono);">
+          {{ if $isZh }}
+            共收录 {{ len .Pages }} 篇内容{{ if not $latest.IsZero }} · 最近更新于 {{ $latest.Format "2006-01-02" }}{{ end }}
+          {{ else }}
+            {{ len .Pages }} entries{{ if not $latest.IsZero }} · Updated {{ $latest.Format "2006-01-02" }}{{ end }}
+          {{ end }}
+        </p>
+        {{ if eq .Section "literature" }}
+          <a href="{{ if $isZh }}/zh/search/{{ else }}/en/search/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
+            🔍 {{ if $isZh }}全文检索（支持 / 快捷键）{{ else }}Search All Essays (/){{ end }}
+          </a>
         {{ end }}
-      </p>
+      </div>
     {{ end }}
   </div>
 </section>
 
-<section class="ba-section" style="padding-top: 36px;">
+<section class="ba-section" style="padding-top: 38px;">
   <div class="ba-container">
 
-    <!-- Optional _index.md body (e.g. Search page, Projects intro, etc.) -->
+    <!-- Optional _index.md body -->
     {{ if .Content }}
       <div class="ba-prose" style="margin-bottom: 36px; max-width: none;">
         {{ .Content }}
@@ -34,7 +43,7 @@
     <!-- Literature Topic & Tag Filters -->
     {{ if eq .Section "literature" }}
       <div class="ba-filter-box">
-        <span class="ba-filter-box__label">{{ if $isZh }}按专题快速浏览{{ else }}Browse by Topic{{ end }}</span>
+        <span class="ba-filter-box__label">{{ if $isZh }}按专题快速浏览 · Topics{{ else }}Browse by Topic{{ end }}</span>
         <div class="ba-pills" style="margin-bottom: 18px;">
           {{ $topics := slice
             (dict "name" "Binder 设计" "en" "Binder Design" "tag" "binder")
@@ -48,9 +57,6 @@
               {{ if $isZh }}{{ .name }}{{ else }}{{ .en }}{{ end }}
             </a>
           {{ end }}
-          <a href="{{ if $isZh }}/zh/search/{{ else }}/en/search/{{ end }}" class="ba-pill" style="border-style: dashed;">
-            🔍 {{ if $isZh }}全文搜索{{ else }}Search{{ end }}
-          </a>
         </div>
 
         {{ $tagList := slice }}
@@ -63,7 +69,7 @@
         {{ end }}
         {{ $sorted := sort $tagList "count" "desc" }}
         {{ if gt (len $sorted) 0 }}
-          <span class="ba-filter-box__label">{{ if $isZh }}热门标签{{ else }}Popular Tags{{ end }}</span>
+          <span class="ba-filter-box__label">{{ if $isZh }}热门标签 · Popular Tags{{ else }}Popular Tags{{ end }}</span>
           <div class="ba-pills">
             {{ $currentTag := "" }}
             {{ if eq .Kind "term" }}{{ $currentTag = .Title | lower }}{{ end }}
@@ -79,35 +85,118 @@
       </div>
     {{ end }}
 
-    <!-- Cards Grid -->
+    <!-- Cards Grid (with Lead Story Spotlight on Page 1 of Literature) -->
     {{ if and (not .Params.hide_list) (gt (len .Paginator.Pages) 0) }}
-      <div class="ba-post-grid">
-        {{ range .Paginator.Pages }}
-          <article class="ba-post-card">
-            <div>
-              <div class="ba-post-card__meta">
-                <span>{{ with .CurrentSection.Title }}{{ . }}{{ else }}Article{{ end }}</span>
-                {{ if not .Date.IsZero }}<time>{{ .Date.Format "2006-01-02" }}</time>{{ end }}
+      {{ $showLead := and (eq .Section "literature") (eq .Paginator.PageNumber 1) (gt (len .Paginator.Pages) 1) }}
+      {{ $gridPages := .Paginator.Pages }}
+
+      {{ if $showLead }}
+        {{ $lead := index .Paginator.Pages 0 }}
+        {{ $gridPages = after 1 .Paginator.Pages }}
+
+        {{ $leadImg := "" }}
+        {{ with $lead.Params.featured_image }}
+          {{ if hasPrefix . "/" }}
+            {{ $leadImg = . }}
+          {{ else if not (hasPrefix . "..") }}
+            {{ with $lead.Resources.GetMatch . }}{{ $leadImg = .RelPermalink }}{{ else }}{{ $leadImg = printf "%s%s" $lead.RelPermalink . }}{{ end }}
+          {{ end }}
+        {{ end }}
+        {{ if not $leadImg }}{{ with $lead.Resources.GetMatch "cover.*" }}{{ $leadImg = .RelPermalink }}{{ end }}{{ end }}
+        {{ if not $leadImg }}{{ with index ($lead.Resources.ByType "image") 0 }}{{ $leadImg = .RelPermalink }}{{ end }}{{ end }}
+
+        <article class="ba-lead-story">
+          <a href="{{ $lead.RelPermalink }}" class="ba-lead-story__media">
+            {{ if $leadImg }}
+              <img src="{{ $leadImg }}" alt="{{ $lead.Title }}">
+            {{ else }}
+              <div style="padding: 32px; text-align: center;">
+                <span class="ba-badge ba-badge--accent">{{ if $isZh }}最新精选解读{{ else }}Featured Essay{{ end }}</span>
               </div>
-
-              <h2 class="ba-post-card__title">
-                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            {{ end }}
+          </a>
+          <div class="ba-lead-story__body">
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+                <span class="ba-badge ba-badge--accent">{{ if $isZh }}最新精选 · Featured{{ else }}Latest Featured{{ end }}</span>
+                {{ if not $lead.Date.IsZero }}
+                  <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">{{ $lead.Date.Format "2006-01-02" }}</span>
+                {{ end }}
+                {{ if gt $lead.ReadingTime 0 }}
+                  <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">· {{ if $isZh }}约 {{ $lead.ReadingTime }} 分钟{{ else }}{{ $lead.ReadingTime }} min read{{ end }}</span>
+                {{ end }}
+              </div>
+              <h2 class="ba-card__title" style="font-size: 1.65rem; margin-bottom: 12px;">
+                <a href="{{ $lead.RelPermalink }}">{{ $lead.Title }}</a>
               </h2>
-
-              <p class="ba-post-card__summary">
-                {{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 140 }}{{ end }}
+              <p class="ba-card__body" style="margin-bottom: 20px;">
+                {{ with $lead.Description }}{{ . }}{{ else }}{{ $lead.Summary | plainify | truncate 180 }}{{ end }}
               </p>
             </div>
-
-            <div class="ba-post-card__actions">
-              <a href="{{ .RelPermalink }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-                {{ if $isZh }}阅读全文{{ else }}Read More{{ end }}
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <a href="{{ $lead.RelPermalink }}" class="ba-btn ba-btn--primary ba-btn--sm">
+                {{ if $isZh }}阅读全文 →{{ else }}Read Essay →{{ end }}
               </a>
-              {{ if .Params.externalLink }}
-                <a href="{{ .Params.externalLink }}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
+              {{ if $lead.Params.externalLink }}
+                <a href="{{ $lead.Params.externalLink }}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
                   {{ if $isZh }}去公众号阅读 →{{ else }}WeChat →{{ end }}
                 </a>
               {{ end }}
+            </div>
+          </div>
+        </article>
+      {{ end }}
+
+      <div class="ba-post-grid">
+        {{ range $gridPages }}
+          {{ $page := . }}
+          {{ $img := "" }}
+          {{ with $page.Params.featured_image }}
+            {{ if hasPrefix . "/" }}
+              {{ $img = . }}
+            {{ else if not (hasPrefix . "..") }}
+              {{ with $page.Resources.GetMatch . }}{{ $img = .RelPermalink }}{{ else }}{{ $img = printf "%s%s" $page.RelPermalink . }}{{ end }}
+            {{ end }}
+          {{ end }}
+          {{ if not $img }}{{ with $page.Resources.GetMatch "cover.*" }}{{ $img = .RelPermalink }}{{ end }}{{ end }}
+          {{ if not $img }}{{ with index ($page.Resources.ByType "image") 0 }}{{ $img = .RelPermalink }}{{ end }}{{ end }}
+
+          <article class="ba-post-card">
+            {{ if $img }}
+              <a href="{{ .RelPermalink }}" class="ba-post-card__thumb">
+                <img src="{{ $img }}" alt="{{ .Title }}" loading="lazy">
+              </a>
+            {{ else }}
+              <a href="{{ .RelPermalink }}" class="ba-post-card__thumb ba-post-card__thumb--pattern">
+                <span class="ba-badge ba-badge--accent">{{ with .CurrentSection.Title }}{{ . }}{{ else }}Essay{{ end }}</span>
+              </a>
+            {{ end }}
+            <div class="ba-post-card__inner">
+              <div>
+                <div class="ba-post-card__meta">
+                  <span>{{ with .CurrentSection.Title }}{{ . }}{{ else }}Article{{ end }}</span>
+                  {{ if not .Date.IsZero }}<time>{{ .Date.Format "2006-01-02" }}</time>{{ end }}
+                </div>
+
+                <h2 class="ba-post-card__title">
+                  <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                </h2>
+
+                <p class="ba-post-card__summary">
+                  {{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 130 }}{{ end }}
+                </p>
+              </div>
+
+              <div class="ba-post-card__actions">
+                <a href="{{ .RelPermalink }}" class="ba-btn ba-btn--secondary ba-btn--sm">
+                  {{ if $isZh }}阅读全文{{ else }}Read More{{ end }}
+                </a>
+                {{ if .Params.externalLink }}
+                  <a href="{{ .Params.externalLink }}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
+                    {{ if $isZh }}去公众号阅读 →{{ else }}WeChat →{{ end }}
+                  </a>
+                {{ end }}
+              </div>
             </div>
           </article>
         {{ end }}

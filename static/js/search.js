@@ -91,25 +91,27 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="ba-post-grid">
         ${matched.map(p => `
           <article class="ba-post-card">
-            <div>
-              <div class="ba-post-card__meta">
-                <span>BlueArctic</span>
-                <time>${escapeHtml(p.date || '')}</time>
+            <div class="ba-post-card__inner">
+              <div>
+                <div class="ba-post-card__meta">
+                  <span>BlueArctic</span>
+                  <time>${escapeHtml(p.date || '')}</time>
+                </div>
+                <h3 class="ba-post-card__title">
+                  <a href="${p.url}">${highlight(p.title, q)}</a>
+                </h3>
+                <p class="ba-post-card__summary">${highlight((p.summary || '').slice(0, 160), q)}</p>
               </div>
-              <h3 class="ba-post-card__title">
-                <a href="${p.url}">${highlight(p.title, q)}</a>
-              </h3>
-              <p class="ba-post-card__summary">${highlight((p.summary || '').slice(0, 160), q)}</p>
-            </div>
-            <div class="ba-post-card__actions">
-              <a href="${p.url}" class="ba-btn ba-btn--secondary ba-btn--sm">
-                ${isEn ? 'Read More' : '阅读全文'}
-              </a>
-              ${p.external ? `
-                <a href="${p.external}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
-                  ${isEn ? 'WeChat →' : '去公众号阅读 →'}
+              <div class="ba-post-card__actions">
+                <a href="${p.url}" class="ba-btn ba-btn--secondary ba-btn--sm">
+                  ${isEn ? 'Read More' : '阅读全文'}
                 </a>
-              ` : ''}
+                ${p.external ? `
+                  <a href="${p.external}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
+                    ${isEn ? 'WeChat →' : '去公众号阅读 →'}
+                  </a>
+                ` : ''}
+              </div>
             </div>
           </article>
         `).join('')}

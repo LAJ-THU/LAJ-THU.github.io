@@ -101,4 +101,4 @@ defaultContentLanguageInSubdir = true
   section = ["HTML", "RSS", "JSON"]
 
 [pagination]
-  pagerSize = 12
+  pagerSize = 13

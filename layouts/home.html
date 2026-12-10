@@ -2,7 +2,7 @@
 {{ $isZh := eq .Language.Lang "zh" }}
 
 <!-- ======================================================================
-     HERO SECTION
+     EDITORIAL MASTHEAD HERO (CLAUDE / ANTHROPIC STYLE)
      ====================================================================== -->
 <section class="ba-hero">
   <div class="ba-container ba-hero__grid">
@@ -11,74 +11,66 @@
       <div class="ba-hero__eyebrow">
         <span class="ba-badge ba-badge--accent">
           <span class="ba-dot"></span>
-          {{ if $isZh }}
-            清华大学生物学博士生 · 蛋白与多肽 AI 设计
-          {{ else }}
-            Ph.D. Candidate @ Tsinghua University · AI for Protein &amp; Peptide Design
-          {{ end }}
+          {{ if $isZh }}清华大学生物学博士生 · 蛋白与多肽 AI 设计{{ else }}Ph.D. Candidate @ Tsinghua University · AI for Protein Design{{ end }}
         </span>
       </div>
 
       <h1 class="ba-hero__title">
         {{ if $isZh }}
-          刘安吉 <span class="ba-hero__gradient" style="margin-left: 0.12em;">BlueArctic</span>
+          用相互作用感知的 AI，<br>设计真正<span class="ba-hero__italic">可验证</span>的蛋白与多肽。
         {{ else }}
-          Anji Liu <span class="ba-hero__gradient" style="margin-left: 0.12em;">BlueArctic</span>
+          Building <span class="ba-hero__italic">interaction-aware</span> AI<br>for protein &amp; peptide design.
         {{ end }}
       </h1>
 
       <p class="ba-hero__lead">
         {{ if $isZh }}
-          在清华大学闫创业教授课题组攻读生物学博士，专注于<strong>蛋白与多肽的从头设计</strong>及支撑设计的 <strong>AI 方法</strong>。主导构建了 <strong>ProSeek</strong> 与 <strong>ProSeek-Refine</strong> 等相互作用感知设计框架，多个设计分子已通过湿实验验证（IL-33 纳米抗体 <strong>K<sub>D</sub> = 8 nM</strong>、PD-L1 binder <strong>47.1 nM</strong>、NK2R 选择性多肽 <strong>EC<sub>50</sub> = 30.65 nM</strong>）。同时独立运营 AI4S 技术公众号<strong>「蓝极随笔」</strong>。
+          我是<strong>刘安吉（蓝极）</strong>，在清华大学闫创业教授课题组攻读博士。围绕真实设计中的核心痛点，构建了 <strong>ProSeek</strong> 与 <strong>ProSeek-Refine</strong> 等框架，并已回到湿实验获得验证（IL-33 纳米抗体 <strong>K<sub>D</sub> = 8 nM</strong>、PD-L1 <strong>47.1 nM</strong>、NK2R 选择性多肽 <strong>EC<sub>50</sub> = 30.65 nM</strong>）。同时独立运营 AI4S 深度专栏<strong>「蓝极随笔」</strong>。
         {{ else }}
-          Ph.D. candidate in Biology at <strong>Tsinghua University</strong> (Advisor: Prof. Chuangye Yan), developing AI methods grounded in real-world challenges of <strong>protein and peptide design</strong>. Creator of <strong>ProSeek</strong> and <strong>ProSeek-Refine</strong> — interaction-aware frameworks validated in wet-lab assays (IL-33 nanobody <strong>K<sub>D</sub> = 8 nM</strong>, PD-L1 binders down to <strong>47.1 nM</strong>, selective NK2R peptide <strong>EC<sub>50</sub> = 30.65 nM</strong>).
+          I'm <strong>Anji Liu (BlueArctic)</strong>, a Ph.D. candidate at Tsinghua University (Advisor: Prof. Chuangye Yan). I build geometric deep learning systems — including <strong>ProSeek</strong> and <strong>ProSeek-Refine</strong> — grounded in wet-lab protein and peptide engineering (IL-33 nanobody <strong>K<sub>D</sub> = 8 nM</strong>, PD-L1 binders down to <strong>47.1 nM</strong>, selective NK2R agonist <strong>EC<sub>50</sub> = 30.65 nM</strong>).
         {{ end }}
       </p>
 
       <div class="ba-hero__actions">
-        <a href="{{ if $isZh }}/zh/cv/{{ else }}/en/cv/{{ end }}" class="ba-btn ba-btn--primary">
-          {{ if $isZh }}查看完整简历 (CV){{ else }}Interactive CV{{ end }}
+        <a href="{{ if $isZh }}/zh/projects/proseek/{{ else }}/en/projects/proseek/{{ end }}" class="ba-btn ba-btn--primary">
+          {{ if $isZh }}阅读代表作 ProSeek →{{ else }}Read ProSeek Spotlight →{{ end }}
         </a>
-        <a href="{{ if $isZh }}/zh/projects/{{ else }}/en/projects/{{ end }}" class="ba-btn ba-btn--secondary">
-          {{ if $isZh }}探索研究项目{{ else }}Explore Research{{ end }}
+        <a href="{{ if $isZh }}/zh/cv/{{ else }}/en/cv/{{ end }}" class="ba-btn ba-btn--secondary">
+          {{ if $isZh }}在线简历 (CV){{ else }}Interactive CV{{ end }}
         </a>
         <a href="{{ if $isZh }}/zh/literature/{{ else }}/en/literature/{{ end }}" class="ba-btn ba-btn--secondary">
-          {{ if $isZh }}AI4S 文献解读{{ else }}AI4S Writing{{ end }}
+          {{ if $isZh }}AI4S 文献解读{{ else }}AI4S Essays{{ end }}
         </a>
       </div>
 
       <div class="ba-hero__meta">
-        <a href="mailto:laj22@mails.tsinghua.edu.cn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
-          laj22@mails.tsinghua.edu.cn
-        </a>
-        <a href="https://github.com/LAJ-THU" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-          GitHub / LAJ-THU
-        </a>
-        <span>
-          {{ if $isZh }}📍 北京 · 清华大学{{ else }}📍 Beijing, China{{ end }}
-        </span>
+        <a href="mailto:laj22@mails.tsinghua.edu.cn">laj22@mails.tsinghua.edu.cn</a>
+        <a href="https://github.com/LAJ-THU" target="_blank" rel="noopener">github.com/LAJ-THU</a>
+        <span>{{ if $isZh }}北京 · 清华大学{{ else }}Beijing, China{{ end }}</span>
       </div>
     </div>
 
-    <!-- Right: Framed Portrait & Highlights -->
+    <!-- Right: Warm Editorial Portrait Card -->
     <div class="ba-profile-card">
       <div class="ba-profile-card__photo-wrap">
         <img src="/images/me_at_Hangzhou.JPG" alt="Anji Liu (刘安吉)" class="ba-profile-card__photo">
+        <div class="ba-profile-card__caption">
+          <span>{{ if $isZh }}刘安吉 · Anji Liu{{ else }}Anji Liu · BlueArctic{{ end }}</span>
+          <span style="font-family: var(--font-mono); opacity: 0.85;">Tsinghua · 2022–2027</span>
+        </div>
       </div>
       <div class="ba-profile-card__stats">
         <div class="ba-stat">
           <div class="ba-stat__val">4</div>
-          <div class="ba-stat__label">{{ if $isZh }}一作论文{{ else }}First-Author Papers{{ end }}</div>
+          <div class="ba-stat__label">{{ if $isZh }}一作论文{{ else }}First-Author{{ end }}</div>
         </div>
         <div class="ba-stat">
           <div class="ba-stat__val">8 nM</div>
-          <div class="ba-stat__label">{{ if $isZh }}最佳实测 K<sub>D</sub>{{ else }}Best Wet-Lab K<sub>D</sub>{{ end }}</div>
+          <div class="ba-stat__label">{{ if $isZh }}最佳实测 K<sub>D</sub>{{ else }}Wet-Lab K<sub>D</sub>{{ end }}</div>
         </div>
         <div class="ba-stat">
           <div class="ba-stat__val">7,000+</div>
-          <div class="ba-stat__label">{{ if $isZh }}蓝极随笔订阅{{ else }}Lanji Notes Readers{{ end }}</div>
+          <div class="ba-stat__label">{{ if $isZh }}蓝极随笔订阅{{ else }}Readers{{ end }}</div>
         </div>
       </div>
     </div>
@@ -86,254 +78,337 @@
   </div>
 </section>
 
+<!-- Milestones Ribbon -->
+<div class="ba-ribbon">
+  <div class="ba-container ba-ribbon__inner">
+    <div class="ba-ribbon__item"><strong>Tsinghua University</strong><span>{{ if $isZh }}生物学博士在读{{ else }}Ph.D. Candidate{{ end }}</span></div>
+    <div class="ba-ribbon__item"><strong>ShanghaiTech</strong><span>GPA 3.86 · Rank 1/35</span></div>
+    <div class="ba-ribbon__item"><strong>Syneron Bio</strong><span>{{ if $isZh }}环肽生成模型实习{{ else }}Macrocyclic Peptide AI Intern{{ end }}</span></div>
+    <div class="ba-ribbon__item"><strong>Nature Methods · NeurIPS AI4DD</strong><span>{{ if $isZh }}多篇一作在投{{ else }}2026 Submissions{{ end }}</span></div>
+  </div>
+</div>
+
 <!-- ======================================================================
-     SELECTED RESEARCH & SYSTEMS (BENTO GRID)
+     FEATURED RESEARCH SPOTLIGHT + ECOSYSTEM
      ====================================================================== -->
 <section class="ba-section">
   <div class="ba-container">
     <div class="ba-section__head">
       <div>
-        <div class="ba-section__kicker">{{ if $isZh }}SELECTED RESEARCH · 核心研究{{ else }}SELECTED RESEARCH{{ end }}</div>
+        <div class="ba-section__kicker">{{ if $isZh }}RESEARCH · 核心研究体系{{ else }}FEATURED RESEARCH{{ end }}</div>
         <h2 class="ba-section__title">
-          {{ if $isZh }}从设计痛点出发的 AI 蛋白设计体系{{ else }}Interaction-Aware AI Systems for Protein Design{{ end }}
+          {{ if $isZh }}ProSeek 及其衍生设计框架{{ else }}The ProSeek Interaction &amp; Design Suite{{ end }}
         </h2>
         <p class="ba-section__desc">
           {{ if $isZh }}
-            围绕“结合位点怎么选”与“残基怎么取舍”两个核心问题，构建从表征学习、生成优化到实验验证的闭环方法。
+            一套以可迁移相互作用表征为底座，贯通结合位点预测、模板迭代优化、功能感知编辑与结构水建模的研究体系。
           {{ else }}
-            Addressing two recurring bottlenecks in practical binder engineering — where a binder should engage, and which residues to preserve or redesign — validated by prospective wet-lab experiments.
+            A unified foundation of transferable residue-level interaction representations powering site selection, iterative binder refinement, functional editing, and solvent-aware design.
           {{ end }}
         </p>
       </div>
       <a href="{{ if $isZh }}/zh/projects/{{ else }}/en/projects/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-        {{ if $isZh }}查看全部项目 →{{ else }}All Projects →{{ end }}
+        {{ if $isZh }}全部研究项目 →{{ else }}View All Projects →{{ end }}
       </a>
     </div>
 
-    <div class="ba-bento">
-
-      <!-- Card 1: ProSeek (Featured Wide) -->
-      <article class="ba-card ba-card--featured ba-card--span-7">
-        <div>
-          <div class="ba-card__top">
-            <span class="ba-badge ba-badge--accent">{{ if $isZh }}代表作 · Nature Methods 在投{{ else }}Flagship · Submitted to Nature Methods{{ end }}</span>
-            <span class="ba-badge ba-badge--emerald">{{ if $isZh }}湿实验验证{{ else }}Wet-Lab Validated{{ end }}</span>
-          </div>
-          <h3 class="ba-card__title">
-            ProSeek — {{ if $isZh }}可迁移的蛋白相互作用图谱与设计前置工具{{ else }}Transferable Protein Interaction Landscapes for Binder Design{{ end }}
-          </h3>
-          <p class="ba-card__body">
-            {{ if $isZh }}
-              融合从零实现的原子级/残基级 GVP 与 SaProt 序列–结构表征，构建残基级相互作用预测底座。同一套表征微调后在隐蔽口袋、抗体表位（较 DiscoTope-3.0 提升 ~20%）、外周膜蛋白接触面（较最强基线提升 2× 以上）和酶结合位点四类任务全面领先。将预测的 PD-L1 热点残基直接约束 BoltzGen 进行前瞻性设计，30 个合成候选中 18 个实测结合，3 个亲和力进入 100 nM 以内。
-            {{ else }}
-              A residue-level interaction foundation model combining independently implemented atom- and residue-level GVPs with SaProt representations. Fine-tuned across cryptic pockets, epitopes, membrane contacts, and enzyme binding sites. Prospective PD-L1 hotspot-guided BoltzGen design yielded 18/30 experimentally verified binders, including three sub-100 nM hits.
-            {{ end }}
-          </p>
-          <div class="ba-metrics">
-            <div class="ba-metric"><strong>AP = 0.838</strong><span>vs PeSTo 0.723 / ScanNet 0.677</span></div>
-            <div class="ba-metric"><strong>47.1 / 62.6 / 72.7 nM</strong><span>PD-L1 K<sub>D</sub></span></div>
-            <div class="ba-metric"><strong>2,640 chains</strong><span>Post-2021 Benchmark</span></div>
-          </div>
+    <!-- Full-Width Spotlight Card: ProSeek -->
+    <article class="ba-spotlight">
+      <div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+          <span class="ba-badge ba-badge--accent">{{ if $isZh }}代表作 · Nature Methods 在投{{ else }}Spotlight · Nature Methods (Submitted){{ end }}</span>
+          <span class="ba-badge ba-badge--emerald">{{ if $isZh }}前瞻性湿实验验证{{ else }}Prospective Wet-Lab Validated{{ end }}</span>
         </div>
-        <div class="ba-card__footer">
-          <div class="ba-tags">
-            <span class="ba-tag">GVP</span>
-            <span class="ba-tag">SaProt</span>
-            <span class="ba-tag">BoltzGen</span>
-            <span class="ba-tag">First Author</span>
-          </div>
-          <a href="{{ if $isZh }}/zh/projects/proseek/{{ else }}/en/projects/proseek/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-            {{ if $isZh }}项目主页 →{{ else }}Project Page →{{ end }}
+
+        <h3 class="ba-card__title" style="font-size: 1.8rem; margin-bottom: 14px;">
+          <a href="{{ if $isZh }}/zh/projects/proseek/{{ else }}/en/projects/proseek/{{ end }}">
+            ProSeek: {{ if $isZh }}可迁移的蛋白相互作用图谱{{ else }}Transferable Protein Interaction Landscapes{{ end }}
+          </a>
+        </h3>
+
+        <p class="ba-card__body" style="font-size: 0.96rem;">
+          {{ if $isZh }}
+            从零实现原子级与残基级 GVP，并与 SaProt 序列–结构表征融合。在 2,640 条链的 2021 年后严格基准上蛋白界面预测 <strong>AP = 0.838</strong>（PeSTo 0.723，ScanNet 0.677）；同一套表征微调后在隐蔽口袋、抗体表位（+20%）、外周膜蛋白接触面（&gt;2×）和酶结合位点全面领先。直接指导 BoltzGen 做 PD-L1 前瞻性设计，30 个候选中 <strong>18 个实测结合</strong>，3 个进入 100 nM 以内。
+          {{ else }}
+            Combines independently implemented atom- and residue-level GVPs with SaProt sequence–structure representations. Reaches <strong>AP = 0.838</strong> on 2,640 post-2021 chains (vs. 0.723 PeSTo, 0.677 ScanNet), transfers across cryptic pockets, epitopes, membrane contacts, and enzyme sites, and guided prospective PD-L1 BoltzGen design to <strong>18/30</strong> verified binders (three sub-100 nM).
+          {{ end }}
+        </p>
+
+        <div class="ba-metrics">
+          <div class="ba-metric"><strong>0.838</strong><span>Interface AP</span></div>
+          <div class="ba-metric"><strong>18 / 30</strong><span>PD-L1 Hits</span></div>
+          <div class="ba-metric"><strong>47.1 nM</strong><span>Best K<sub>D</sub></span></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="{{ if $isZh }}/zh/projects/proseek/{{ else }}/en/projects/proseek/{{ end }}" class="ba-btn ba-btn--primary ba-btn--sm">
+            {{ if $isZh }}进入 ProSeek 项目主页 →{{ else }}Open Project Page →{{ end }}
+          </a>
+          <a href="https://github.com/LAJ-THU" target="_blank" rel="noopener" class="ba-btn ba-btn--secondary ba-btn--sm">
+            GitHub
           </a>
         </div>
-      </article>
+      </div>
 
-      <!-- Card 2: ProSeek-Refine -->
-      <article class="ba-card ba-card--span-5">
+      <!-- Anthropic-Style Minimal Editorial Diagram -->
+      <div class="ba-spotlight__art" aria-hidden="true">
+        <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em;">
+          ProSeek Architecture &amp; Closed-Loop Design
+        </div>
+        <svg viewBox="0 0 420 230" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto;">
+          <!-- Connecting lines -->
+          <path d="M128 56 H172 M128 118 H172 M128 180 H172" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
+          <path d="M276 118 H308" stroke="#c96442" stroke-width="2" stroke-dasharray="4 3"/>
+          <!-- Left input blocks -->
+          <rect x="10" y="34" width="118" height="44" rx="10" fill="var(--bg-card)" stroke="var(--border-strong)"/>
+          <text x="69" y="53" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-family="Inter, sans-serif" font-weight="600">Atom &amp; Res GVP</text>
+          <text x="69" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">3D Geometry</text>
+
+          <rect x="10" y="96" width="118" height="44" rx="10" fill="var(--bg-card)" stroke="var(--border-strong)"/>
+          <text x="69" y="115" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-family="Inter, sans-serif" font-weight="600">SaProt Tokens</text>
+          <text x="69" y="130" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">Seq + Struct</text>
+
+          <rect x="10" y="158" width="118" height="44" rx="10" fill="var(--bg-card)" stroke="var(--border-strong)"/>
+          <text x="69" y="177" text-anchor="middle" fill="var(--text-primary)" font-size="11" font-family="Inter, sans-serif" font-weight="600">Target Surface</text>
+          <text x="69" y="192" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">2,640 Chains</text>
+
+          <!-- Center ProSeek Core -->
+          <rect x="172" y="54" width="104" height="128" rx="16" fill="var(--accent-soft)" stroke="#c96442" stroke-width="1.6"/>
+          <circle cx="224" cy="96" r="16" fill="#c96442" fill-opacity="0.18" stroke="#c96442" stroke-width="1.4"/>
+          <circle cx="224" cy="96" r="5" fill="#c96442"/>
+          <text x="224" y="134" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-family="Newsreader, Georgia, serif" font-weight="600">ProSeek</text>
+          <text x="224" y="152" text-anchor="middle" fill="#c96442" font-size="9.5" font-family="JetBrains Mono, monospace">AP = 0.838</text>
+          <text x="224" y="168" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="Inter, sans-serif">Transferable Map</text>
+
+          <!-- Right Outputs -->
+          <rect x="308" y="28" width="102" height="50" rx="10" fill="var(--bg-card)" stroke="var(--border-strong)"/>
+          <text x="359" y="49" text-anchor="middle" fill="var(--text-primary)" font-size="10.5" font-family="Inter, sans-serif" font-weight="600">BoltzGen</text>
+          <text x="359" y="65" text-anchor="middle" fill="#3e6b54" font-size="9.5" font-family="JetBrains Mono, monospace">47.1 nM Hit</text>
+
+          <rect x="308" y="92" width="102" height="50" rx="10" fill="var(--bg-card)" stroke="var(--border-strong)"/>
+          <text x="359" y="113" text-anchor="middle" fill="var(--text-primary)" font-size="10.5" font-family="Inter, sans-serif" font-weight="600">Refine / Edit</text>
+          <text x="359" y="129" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">NK2R · FuncFlow</text>
+
+          <rect x="308" y="156" width="102" height="50" rx="10" fill="var(--bg-card)" stroke="var(--border-strong)"/>
+          <text x="359" y="177" text-anchor="middle" fill="var(--text-primary)" font-size="10.5" font-family="Inter, sans-serif" font-weight="600">4 Downstream</text>
+          <text x="359" y="193" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">Epitope · PMP</text>
+        </svg>
+      </div>
+    </article>
+
+    <!-- 2x2 Ecosystem Grid -->
+    <div class="ba-bento">
+      <article class="ba-card ba-card--span-6">
         <div>
           <div class="ba-card__top">
             <span class="ba-badge ba-badge--violet">{{ if $isZh }}模板优化 · 一作撰稿中{{ else }}Binder Refinement · First Author{{ end }}</span>
-            <span class="ba-badge ba-badge--emerald">{{ if $isZh }}NK2R 实测选择性{{ else }}Selective NK2R Hit{{ end }}</span>
+            <span class="ba-badge ba-badge--emerald"><span>EC<sub>50</sub> = 30.65 nM</span></span>
           </div>
           <h3 class="ba-card__title">
-            ProSeek-Refine — {{ if $isZh }}哪些残基保住，哪里重设计{{ else }}What to Preserve, Where to Redesign{{ end }}
+            <a href="{{ if $isZh }}/zh/projects/proseek-refine/{{ else }}/en/projects/proseek-refine/{{ end }}">ProSeek-Refine</a>
           </h3>
           <p class="ba-card__body">
             {{ if $isZh }}
-              将 ProSeek 相互作用分数融入模板化 binder 迭代优化循环，提出“逐轮累积残基锁定”与“多模板共享前沿 Beam Search”，在可控算力下显著提升界面置信度，并成功优化出高活性、高选择性 NK2R 多肽激动剂。
+              用 ProSeek 分数区分“保住”与“重设计”残基，提出累积残基锁定与多模板共享前沿 beam search；在 NK2R 多肽上实现 EC<sub>50</sub> = 30.65 nM、NK1R/NK2R 选择性 4.69×。
             {{ else }}
-              Integrates ProSeek interaction scores into iterative template-based binder refinement via cumulative residue locking and shared-frontier beam search, yielding a selective NK2R peptide agonist in receptor-response assays.
+              Partitions protected vs. editable template residues via ProSeek scores, pairing cumulative residue locking with shared-frontier beam search to achieve EC<sub>50</sub> = 30.65 nM and 4.69× NK2R selectivity.
             {{ end }}
           </p>
-          <div class="ba-metrics">
-            <div class="ba-metric"><strong>EC<sub>50</sub> = 30.65 nM</strong><span>NK2R</span></div>
-            <div class="ba-metric"><strong>4.69×</strong><span>NK1R/NK2R Selectivity</span></div>
-          </div>
         </div>
         <div class="ba-card__footer">
-          <div class="ba-tags">
-            <span class="ba-tag">Beam Search</span>
-            <span class="ba-tag">Peptide</span>
-            <span class="ba-tag">Refolding</span>
-          </div>
-          <a href="{{ if $isZh }}/zh/projects/proseek-refine/{{ else }}/en/projects/proseek-refine/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-            {{ if $isZh }}项目主页 →{{ else }}Project Page →{{ end }}
-          </a>
+          <div class="ba-tags"><span class="ba-tag">Beam Search</span><span class="ba-tag">NK2R Peptide</span></div>
+          <a href="{{ if $isZh }}/zh/projects/proseek-refine/{{ else }}/en/projects/proseek-refine/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">{{ if $isZh }}详情 →{{ else }}Details →{{ end }}</a>
         </div>
       </article>
 
-      <!-- Card 3: FuncFlow -->
-      <article class="ba-card ba-card--span-4">
+      <article class="ba-card ba-card--span-6">
         <div>
           <div class="ba-card__top">
             <span class="ba-badge ba-badge--amber">NeurIPS 2026 AI4DD · Submitted</span>
+            <span class="ba-badge">{{ if $isZh }}第一作者{{ else }}First Author{{ end }}</span>
           </div>
-          <h3 class="ba-card__title">FuncFlow</h3>
+          <h3 class="ba-card__title">
+            <a href="{{ if $isZh }}/zh/projects/funcflow/{{ else }}/en/projects/funcflow/{{ end }}">FuncFlow</a>
+          </h3>
           <p class="ba-card__body">
             {{ if $isZh }}
-              三维感知、可变长度的条件流匹配蛋白编辑模型：通过交叉注意力注入 ProSeek 残基级打分，揭示“结构合理≠功能完整”，在折叠保持之外建立残基级功能护栏。
+              三维感知、可变长度的条件流匹配蛋白编辑模型：通过交叉注意力注入 ProSeek 残基打分，揭示“结构合理≠功能完整”，建立残基级功能护栏。
             {{ else }}
-              3D-aware variable-length protein editing via SaProt/GVP and conditional flow matching conditioned on ProSeek scores — introducing residue-level functional guardrails beyond fold preservation.
+              3D-aware variable-length protein editing via conditional flow matching and ProSeek cross-attention — establishing residue-level functional guardrails beyond fold preservation.
             {{ end }}
           </p>
         </div>
         <div class="ba-card__footer">
-          <div class="ba-tags">
-            <span class="ba-tag">Flow Matching</span>
-            <span class="ba-tag">Protein Editing</span>
-          </div>
-          <a href="{{ if $isZh }}/zh/projects/funcflow/{{ else }}/en/projects/funcflow/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-            {{ if $isZh }}详情 →{{ else }}Details →{{ end }}
-          </a>
+          <div class="ba-tags"><span class="ba-tag">Flow Matching</span><span class="ba-tag">Protein Editing</span></div>
+          <a href="{{ if $isZh }}/zh/projects/funcflow/{{ else }}/en/projects/funcflow/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">{{ if $isZh }}详情 →{{ else }}Details →{{ end }}</a>
         </div>
       </article>
 
-      <!-- Card 4: ProSEEK-Water -->
-      <article class="ba-card ba-card--span-4">
+      <article class="ba-card ba-card--span-6">
         <div>
           <div class="ba-card__top">
             <span class="ba-badge ba-badge--amber">NeurIPS 2026 AI4DD · Submitted</span>
+            <span class="ba-badge ba-badge--emerald">82.2% &gt; 3σ</span>
           </div>
-          <h3 class="ba-card__title">ProSEEK-Water</h3>
+          <h3 class="ba-card__title">
+            <a href="{{ if $isZh }}/zh/projects/proseek-water/{{ else }}/en/projects/proseek-water/{{ end }}">ProSEEK-Water</a>
+          </h3>
           <p class="ba-card__body">
             {{ if $isZh }}
-              基于 3D U-Net 的蛋白表面与口袋结构水预测，top-2K/1 Å 宏平均召回率达 <strong>0.643</strong>（HydraProt 0.370），晶体学 omit density 反查 <strong>82.2%</strong> 预测水获 &gt; 3σ 电子密度支持。
+              基于 3D U-Net 的蛋白表面与口袋结构水预测，top-2K/1 Å 宏平均召回率 <strong>0.643</strong>（HydraProt 0.370），晶体学 omit density 反查 <strong>82.2%</strong> 预测水获 &gt; 3σ 电子密度支持。
             {{ else }}
-              3D U-Net structured-water placement achieving <strong>0.643</strong> macro recall at top-2K/1 Å (vs. 0.370 HydraProt), with <strong>82.2%</strong> supported at &gt; 3σ crystallographic omit density.
+              3D U-Net structured-water placement reaching <strong>0.643</strong> macro recall at top-2K/1 Å (vs. 0.370 HydraProt), with <strong>82.2%</strong> verified at &gt; 3σ in crystallographic omit density maps.
             {{ end }}
           </p>
         </div>
         <div class="ba-card__footer">
-          <div class="ba-tags">
-            <span class="ba-tag">3D U-Net</span>
-            <span class="ba-tag">Omit Density</span>
-          </div>
-          <a href="{{ if $isZh }}/zh/projects/proseek-water/{{ else }}/en/projects/proseek-water/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-            {{ if $isZh }}详情 →{{ else }}Details →{{ end }}
-          </a>
+          <div class="ba-tags"><span class="ba-tag">3D U-Net</span><span class="ba-tag">Crystallography</span></div>
+          <a href="{{ if $isZh }}/zh/projects/proseek-water/{{ else }}/en/projects/proseek-water/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">{{ if $isZh }}详情 →{{ else }}Details →{{ end }}</a>
         </div>
       </article>
 
-      <!-- Card 5: VenomSeek & Syneron Bio -->
-      <article class="ba-card ba-card--span-4">
+      <article class="ba-card ba-card--span-6">
         <div>
           <div class="ba-card__top">
-            <span class="ba-badge">{{ if $isZh }}骨架挖掘 &amp; 环肽生成{{ else }}Scaffolds &amp; Macrocycles{{ end }}</span>
+            <span class="ba-badge">{{ if $isZh }}骨架库 &amp; 产业实习{{ else }}Scaffolds &amp; Industry{{ end }}</span>
+            <span class="ba-badge">879 Families</span>
           </div>
-          <h3 class="ba-card__title">VenomSeek &amp; Macrocyclic AI</h3>
+          <h3 class="ba-card__title">
+            <a href="{{ if $isZh }}/zh/projects/venomseek/{{ else }}/en/projects/venomseek/{{ end }}">VenomSeek &amp; Macrocyclic AI</a>
+          </h3>
           <p class="ba-card__body">
             {{ if $isZh }}
-              挖掘 5,660 个毒液多肽 AFDB 结构并聚类为 879 个骨架家族（NET 靶向亲和力 <strong>13.65 µM</strong>）；于元思生肽（Syneron Bio）实习期间构建面向高成药性大环肽的三维从头生成框架。
+              挖掘 5,660 个毒液多肽 AFDB 结构并聚类为 879 个骨架家族（NET 亲和力 13.65 µM）；于元思生肽（Syneron Bio）开发面向高成药性大环肽的三维从头生成框架。
             {{ else }}
-              Mined 5,660 venom AFDB structures into 879 scaffold families via FoldMason (13.65 µM NET binder), plus a 3D de novo macrocyclic peptide generative framework built at Syneron Bio.
+              Mined 5,660 venom AFDB structures into 879 FoldMason scaffold families (13.65 µM NET binder), alongside a 3D de novo macrocyclic peptide generative framework built at Syneron Bio.
             {{ end }}
           </p>
         </div>
         <div class="ba-card__footer">
-          <div class="ba-tags">
-            <span class="ba-tag">FoldMason</span>
-            <span class="ba-tag">Syneron Bio</span>
-          </div>
-          <a href="{{ if $isZh }}/zh/projects/venomseek/{{ else }}/en/projects/venomseek/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-            {{ if $isZh }}详情 →{{ else }}Details →{{ end }}
-          </a>
+          <div class="ba-tags"><span class="ba-tag">FoldMason</span><span class="ba-tag">Syneron Bio</span></div>
+          <a href="{{ if $isZh }}/zh/projects/venomseek/{{ else }}/en/projects/venomseek/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">{{ if $isZh }}详情 →{{ else }}Details →{{ end }}</a>
         </div>
       </article>
-
     </div>
   </div>
 </section>
 
 <!-- ======================================================================
-     SELECTED MANUSCRIPTS
+     DARK CHARCOAL EDITORIAL BAND — RESEARCH PHILOSOPHY
+     ====================================================================== -->
+<section class="ba-dark-band">
+  <div class="ba-container ba-dark-band__grid">
+    <div>
+      <div class="ba-section__kicker" style="color: #e08362;">
+        {{ if $isZh }}RESEARCH PHILOSOPHY · 研究方法论{{ else }}RESEARCH PHILOSOPHY{{ end }}
+      </div>
+      <h2 class="ba-dark-band__title">
+        {{ if $isZh }}
+          好的 AI4S 方法，应该从湿实验的卡点里长出来。
+        {{ else }}
+          Good AI4S methods grow directly out of wet-lab bottlenecks.
+        {{ end }}
+      </h2>
+      <p class="ba-dark-band__lead">
+        {{ if $isZh }}
+          在 IL-33（8 nM）以及 LRP1、SFXN1、NK2R、MCT1、B0AT1 等高难度膜蛋白的大量设计实战中，我们不断把一线经验沉淀成可复用的算法模块，再送回湿实验闭环检验。
+        {{ else }}
+          Across hands-on design campaigns targeting IL-33 (8 nM) and challenging membrane proteins (LRP1, SFXN1, NK2R, MCT1, B0AT1), every algorithm we build starts from a concrete engineering failure and returns to experimental validation.
+        {{ end }}
+      </p>
+    </div>
+
+    <div class="ba-pillar-list">
+      <div class="ba-pillar">
+        <div class="ba-pillar__num">01 · SITE SELECTION</div>
+        <h3 class="ba-pillar__title">{{ if $isZh }}结合位点怎么选？{{ else }}Where should a binder engage?{{ end }}</h3>
+        <p class="ba-pillar__body">
+          {{ if $isZh }}用 ProSeek 的可迁移残基级相互作用表征锁定高潜力热点区域，直接转化为 BoltzGen 的设计约束。{{ else }}ProSeek maps transferable residue-level interaction propensities and converts them directly into generative hotspot constraints.{{ end }}
+        </p>
+      </div>
+      <div class="ba-pillar">
+        <div class="ba-pillar__num">02 · RESIDUE PRIORITIZATION</div>
+        <h3 class="ba-pillar__title">{{ if $isZh }}哪些残基保住，哪里重设计？{{ else }}What to preserve, where to redesign?{{ end }}</h3>
+        <p class="ba-pillar__body">
+          {{ if $isZh }}ProSeek-Refine 与 FuncFlow 在结构合理性之外引入残基级功能护栏，避免优化过程破坏关键活性位点。{{ else }}ProSeek-Refine and FuncFlow add residue-level functional guardrails beyond fold plausibility during iterative refinement and editing.{{ end }}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================
+     SELECTED MANUSCRIPTS — ANTHROPIC EDITORIAL INDEX
      ====================================================================== -->
 <section class="ba-section ba-section--tinted">
   <div class="ba-container">
     <div class="ba-section__head">
       <div>
-        <div class="ba-section__kicker">{{ if $isZh }}MANUSCRIPTS · 论文与预印本{{ else }}SELECTED MANUSCRIPTS{{ end }}</div>
-        <h2 class="ba-section__title">
-          {{ if $isZh }}代表性学术论文{{ else }}Publications &amp; Preprints{{ end }}
-        </h2>
+        <div class="ba-section__kicker">{{ if $isZh }}MANUSCRIPTS · 学术论文{{ else }}SELECTED MANUSCRIPTS{{ end }}</div>
+        <h2 class="ba-section__title">{{ if $isZh }}代表性论文与在投工作{{ else }}Publications &amp; Preprints{{ end }}</h2>
       </div>
       <a href="{{ if $isZh }}/zh/cv/#manuscripts{{ else }}/en/cv/#manuscripts{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-        {{ if $isZh }}在简历中查看 →{{ else }}Full CV →{{ end }}
+        {{ if $isZh }}查看完整简历 →{{ else }}Full CV →{{ end }}
       </a>
     </div>
 
     <div class="ba-pub-list">
       <div class="ba-pub">
+        <div class="ba-pub__year">2026</div>
         <div>
-          <h3 class="ba-pub__title">ProSeek maps transferable protein interaction landscapes for downstream prediction and binder design</h3>
+          <h3 class="ba-pub__title"><a href="{{ if $isZh }}/zh/projects/proseek/{{ else }}/en/projects/proseek/{{ end }}" style="color: inherit;">ProSeek maps transferable protein interaction landscapes for downstream prediction and binder design</a></h3>
           <p class="ba-pub__authors"><strong>Anji Liu</strong>, J. Li, Y. Wu, F. Kong, Y. Yuan, C. Yan</p>
-          <div class="ba-pub__meta">
-            <span class="ba-badge ba-badge--accent">Nature Methods · Submitted (2026)</span>
-            <span class="ba-badge ba-badge--emerald">{{ if $isZh }}第一作者{{ else }}First Author{{ end }}</span>
-          </div>
+        </div>
+        <div class="ba-pub__meta">
+          <span class="ba-badge ba-badge--accent">Nature Methods · Submitted</span>
+          <span class="ba-badge ba-badge--emerald">{{ if $isZh }}一作{{ else }}First Author{{ end }}</span>
         </div>
       </div>
 
       <div class="ba-pub">
+        <div class="ba-pub__year">2026</div>
         <div>
-          <h3 class="ba-pub__title">ProSeek-Refine: Exploring Interaction-Guided Refinement of Protein Binders</h3>
+          <h3 class="ba-pub__title"><a href="{{ if $isZh }}/zh/projects/proseek-refine/{{ else }}/en/projects/proseek-refine/{{ end }}" style="color: inherit;">ProSeek-Refine: Exploring Interaction-Guided Refinement of Protein Binders</a></h3>
           <p class="ba-pub__authors"><strong>Anji Liu</strong>, Z. Chen, Y. Yuan, C. Yan</p>
-          <div class="ba-pub__meta">
-            <span class="ba-badge ba-badge--violet">{{ if $isZh }}撰写中 (2026){{ else }}Manuscript in preparation (2026){{ end }}</span>
-            <span class="ba-badge ba-badge--emerald">{{ if $isZh }}第一作者{{ else }}First Author{{ end }}</span>
-          </div>
+        </div>
+        <div class="ba-pub__meta">
+          <span class="ba-badge ba-badge--violet">{{ if $isZh }}撰稿中{{ else }}In Preparation{{ end }}</span>
+          <span class="ba-badge ba-badge--emerald">{{ if $isZh }}一作{{ else }}First Author{{ end }}</span>
         </div>
       </div>
 
       <div class="ba-pub">
+        <div class="ba-pub__year">2026</div>
         <div>
-          <h3 class="ba-pub__title">Structural Plausibility Is Not Functional Integrity: Functional Guardrails for Therapeutic Protein Editing</h3>
+          <h3 class="ba-pub__title"><a href="{{ if $isZh }}/zh/projects/funcflow/{{ else }}/en/projects/funcflow/{{ end }}" style="color: inherit;">Structural Plausibility Is Not Functional Integrity: Functional Guardrails for Therapeutic Protein Editing</a></h3>
           <p class="ba-pub__authors"><strong>Anji Liu</strong>, et al.</p>
-          <div class="ba-pub__meta">
-            <span class="ba-badge ba-badge--amber">NeurIPS 2026 AI4DD Workshop · Submitted</span>
-            <span class="ba-badge ba-badge--emerald">{{ if $isZh }}第一作者{{ else }}First Author{{ end }}</span>
-          </div>
+        </div>
+        <div class="ba-pub__meta">
+          <span class="ba-badge ba-badge--amber">NeurIPS 2026 AI4DD</span>
+          <span class="ba-badge ba-badge--emerald">{{ if $isZh }}一作{{ else }}First Author{{ end }}</span>
         </div>
       </div>
 
       <div class="ba-pub">
+        <div class="ba-pub__year">2026</div>
         <div>
-          <h3 class="ba-pub__title">Learning to Place Structured Waters: Crystallographic Evidence for Solvent-Aware Drug Design</h3>
+          <h3 class="ba-pub__title"><a href="{{ if $isZh }}/zh/projects/proseek-water/{{ else }}/en/projects/proseek-water/{{ end }}" style="color: inherit;">Learning to Place Structured Waters: Crystallographic Evidence for Solvent-Aware Drug Design</a></h3>
           <p class="ba-pub__authors"><strong>Anji Liu</strong>, et al.</p>
-          <div class="ba-pub__meta">
-            <span class="ba-badge ba-badge--amber">NeurIPS 2026 AI4DD Workshop · Submitted</span>
-            <span class="ba-badge ba-badge--emerald">{{ if $isZh }}第一作者{{ else }}First Author{{ end }}</span>
-          </div>
+        </div>
+        <div class="ba-pub__meta">
+          <span class="ba-badge ba-badge--amber">NeurIPS 2026 AI4DD</span>
+          <span class="ba-badge ba-badge--emerald">{{ if $isZh }}一作{{ else }}First Author{{ end }}</span>
         </div>
       </div>
 
       <div class="ba-pub">
+        <div class="ba-pub__year">2026</div>
         <div>
           <h3 class="ba-pub__title">A community benchmark reveals limitations in AI design of selective NK2R agonists</h3>
           <p class="ba-pub__authors">Y. Zhang, X. Zhang, Y. Ren, T. Lin, X. Wang, <strong>Anji Liu</strong>, J. Ma, X. Liu, Y. Yuan, B. Tian</p>
-          <div class="ba-pub__meta">
-            <span class="ba-badge ba-badge--accent">Nature Methods · Submitted (2026)</span>
-            <span class="ba-badge">{{ if $isZh }}2025 多肽设计竞赛共同组织者{{ else }}Co-organizer, 2025 Peptide Design Competition{{ end }}</span>
-          </div>
+        </div>
+        <div class="ba-pub__meta">
+          <span class="ba-badge ba-badge--accent">Nature Methods · Submitted</span>
         </div>
       </div>
     </div>
@@ -341,44 +416,43 @@
 </section>
 
 <!-- ======================================================================
-     LANJI NOTES (WECHAT) + LATEST LITERATURE DEEP DIVES
+     LANJI NOTES (WECHAT) + LATEST LITERATURE ESSAYS
      ====================================================================== -->
 <section class="ba-section">
   <div class="ba-container">
     <div class="ba-section__head">
       <div>
-        <div class="ba-section__kicker">{{ if $isZh }}SCIENCE COMMUNICATION · 蓝极随笔{{ else }}SCIENCE COMMUNICATION · LANJI NOTES{{ end }}</div>
+        <div class="ba-section__kicker">{{ if $isZh }}LANJI NOTES · 蓝极随笔{{ else }}SCIENCE WRITING · LANJI NOTES{{ end }}</div>
         <h2 class="ba-section__title">
-          {{ if $isZh }}AI4S 前沿文献精读与方法解析{{ else }}Essays &amp; Deep Dives on AI for Science{{ end }}
+          {{ if $isZh }}AI4S 前沿文献精读与方法解析{{ else }}Latest AI4S Deep Dives{{ end }}
         </h2>
       </div>
       <a href="{{ if $isZh }}/zh/literature/{{ else }}/en/literature/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-        {{ if $isZh }}浏览全部文献解读 →{{ else }}Browse All Essays →{{ end }}
+        {{ if $isZh }}浏览全部文献解读 →{{ else }}All Literature →{{ end }}
       </a>
     </div>
 
-    <!-- WeChat Showcase Banner -->
     <div class="ba-wechat-banner">
       <div>
         <span class="ba-badge ba-badge--emerald" style="margin-bottom: 12px;">
-          {{ if $isZh }}独立技术公众号 · 2024–至今{{ else }}Independent Science Platform · 2024–Present{{ end }}
+          {{ if $isZh }}独立技术公众号 · 130+ 原创 · 7,000+ 订阅{{ else }}Independent Platform · 130+ Original Essays · 7,000+ Readers{{ end }}
         </span>
-        <h3 class="ba-card__title" style="font-size: 1.4rem; margin-bottom: 10px;">
-          {{ if $isZh }}蓝极随笔 — 写给科研人与 AI 制药从业者的深度笔记{{ else }}Lanji Notes (蓝极随笔) — Deep Dives for Protein AI Researchers{{ end }}
+        <h3 class="ba-card__title" style="font-size: 1.55rem; margin-bottom: 10px;">
+          {{ if $isZh }}蓝极随笔 — 写给科研人与 AI 制药从业者的深度笔记{{ else }}Lanji Notes (蓝极随笔) — Deep Dives on Protein AI{{ end }}
         </h3>
         <p class="ba-card__body" style="margin-bottom: 16px;">
           {{ if $isZh }}
-            持续追踪 <em>Nature / Science / Cell</em> 与顶会中的蛋白质设计、结构预测与 AI 制药前沿工作。累计发布 <strong>130+ 篇原创文章</strong>，订阅读者约 <strong>7,000 人</strong>，行业分析单篇最高阅读 <strong>1.1 万</strong>，代表文章获《知识分子》转载（阅读量 <strong>1.5 万</strong>）。
+            持续追踪 <em>Nature / Science / Cell</em> 与顶会中的蛋白质设计、结构预测与 AI 制药工作。行业分析常年 2,000+ 阅读，单篇最高 <strong>1.1 万</strong>，代表文章获<strong>《知识分子》</strong>转载（阅读量 <strong>1.5 万</strong>）。
           {{ else }}
-            Independently operated Chinese science-communication platform covering protein design, geometric deep learning, and AI drug discovery. Over <strong>130 original articles</strong>, ~<strong>7,000 subscribers</strong> across academia and biotech, with featured industry analysis republished by <em>The Intellectual (知识分子)</em> (15,000+ views).
+            Rigorous paper breakdowns and industry analyses covering protein design, structural biology, and AI drug discovery. Featured analysis republished by <em>The Intellectual (知识分子)</em> with 15,000+ views.
           {{ end }}
         </p>
-        <div class="ba-hero__actions" style="margin-bottom: 0;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <a href="https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=MzkxMDYwMzIzMA==" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
-            {{ if $isZh }}前往微信公众号 →{{ else }}Visit WeChat Official Account →{{ end }}
+            {{ if $isZh }}前往微信公众号 →{{ else }}WeChat Official Account →{{ end }}
           </a>
           <a href="{{ if $isZh }}/zh/search/{{ else }}/en/search/{{ end }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-            {{ if $isZh }}站内搜索文章 (按 /){{ else }}Search Articles (/){{ end }}
+            {{ if $isZh }}站内搜索 (按 /){{ else }}Search Site (/){{ end }}
           </a>
         </div>
       </div>
@@ -391,31 +465,57 @@
       </div>
     </div>
 
-    <!-- Latest Literature Cards -->
     {{ $litPages := where .Site.RegularPages "Section" "literature" }}
     {{ if gt (len $litPages) 0 }}
       <div class="ba-post-grid">
         {{ range first 6 $litPages }}
+          {{ $page := . }}
+          {{ $img := "" }}
+          {{ with $page.Params.featured_image }}
+            {{ if hasPrefix . "/" }}
+              {{ $img = . }}
+            {{ else if not (hasPrefix . "..") }}
+              {{ with $page.Resources.GetMatch . }}{{ $img = .RelPermalink }}{{ else }}{{ $img = printf "%s%s" $page.RelPermalink . }}{{ end }}
+            {{ end }}
+          {{ end }}
+          {{ if not $img }}
+            {{ with $page.Resources.GetMatch "cover.*" }}{{ $img = .RelPermalink }}{{ end }}
+          {{ end }}
+          {{ if not $img }}
+            {{ with index ($page.Resources.ByType "image") 0 }}{{ $img = .RelPermalink }}{{ end }}
+          {{ end }}
+
           <article class="ba-post-card">
-            <div>
-              <div class="ba-post-card__meta">
-                <span>{{ .CurrentSection.Title }}</span>
-                {{ if not .Date.IsZero }}<time>{{ .Date.Format "2006-01-02" }}</time>{{ end }}
-              </div>
-              <h3 class="ba-post-card__title">
-                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-              </h3>
-              <p class="ba-post-card__summary">{{ .Summary | plainify | truncate 135 }}</p>
-            </div>
-            <div class="ba-post-card__actions">
-              <a href="{{ .RelPermalink }}" class="ba-btn ba-btn--secondary ba-btn--sm">
-                {{ if $isZh }}阅读全文{{ else }}Read More{{ end }}
+            {{ if $img }}
+              <a href="{{ .RelPermalink }}" class="ba-post-card__thumb">
+                <img src="{{ $img }}" alt="{{ .Title }}" loading="lazy">
               </a>
-              {{ if .Params.externalLink }}
-                <a href="{{ .Params.externalLink }}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
-                  {{ if $isZh }}公众号 →{{ else }}WeChat →{{ end }}
+            {{ else }}
+              <a href="{{ .RelPermalink }}" class="ba-post-card__thumb ba-post-card__thumb--pattern">
+                <span class="ba-badge ba-badge--accent">{{ .CurrentSection.Title }}</span>
+              </a>
+            {{ end }}
+            <div class="ba-post-card__inner">
+              <div>
+                <div class="ba-post-card__meta">
+                  <span>{{ .CurrentSection.Title }}</span>
+                  {{ if not .Date.IsZero }}<time>{{ .Date.Format "2006-01-02" }}</time>{{ end }}
+                </div>
+                <h3 class="ba-post-card__title">
+                  <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                </h3>
+                <p class="ba-post-card__summary">{{ .Summary | plainify | truncate 125 }}</p>
+              </div>
+              <div class="ba-post-card__actions">
+                <a href="{{ .RelPermalink }}" class="ba-btn ba-btn--secondary ba-btn--sm">
+                  {{ if $isZh }}阅读全文{{ else }}Read More{{ end }}
                 </a>
-              {{ end }}
+                {{ if .Params.externalLink }}
+                  <a href="{{ .Params.externalLink }}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
+                    {{ if $isZh }}公众号 →{{ else }}WeChat →{{ end }}
+                  </a>
+                {{ end }}
+              </div>
             </div>
           </article>
         {{ end }}
