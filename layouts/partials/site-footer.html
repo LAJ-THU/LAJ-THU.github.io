@@ -1,71 +1,83 @@
-<footer class="bg-black white-80 pv4 ph3 ph5-l">
+{{ $isZh := eq .Language.Lang "zh" }}
+<footer class="ba-footer">
+  <div class="ba-container">
+    <div class="ba-footer__grid">
 
-  <div class="mw8 center">
-
-    <div class="flex flex-wrap">
-
-      <!-- ===== 第一列：站点介绍 + 导航 ===== -->
-      <div class="w-100 w-third-l mb4 mb0-l">
-        <h4 class="f5 fw6 mb2">BlueArctic · 蓝极</h4>
-        <p class="f6 lh-copy o-80 mb3">
-          结构生物学 × 人工智能 × AI4S 文献解读与方法总结
+      <!-- Column 1: Brand & Quick Nav -->
+      <div>
+        <h4 class="ba-footer__title">BlueArctic · 蓝极</h4>
+        <p class="ba-footer__desc">
+          {{ if $isZh }}
+            清华大学生物学博士生刘安吉的个人学术主页与「蓝极随笔」AI4S 文献专栏。专注蛋白与多肽从头设计、相互作用建模与生成式 AI。
+          {{ else }}
+            Personal academic site of Anji Liu (Tsinghua University) &amp; Lanji Notes — exploring AI for protein and peptide design, interaction modeling, and structural biology.
+          {{ end }}
         </p>
 
-        <div class="mb2">
-          <a href="/zh/literature/" class="link white-80 dim mr3 f6">AI4S 文献</a>
-          <a href="/zh/tutorial/" class="link white-80 dim mr3 f6">教程</a>
-          <a href="/zh/projects/" class="link white-80 dim mr3 f6">项目</a>
-          <a href="/zh/about/" class="link white-80 dim f6">关于我</a>
+        <div class="ba-footer__links">
+          {{ if $isZh }}
+            <a href="/zh/projects/">研究项目</a>
+            <a href="/zh/cv/">个人简历</a>
+            <a href="/zh/literature/">文献解读</a>
+            <a href="/zh/tutorial/">AI4S 教程</a>
+            <a href="/zh/search/">搜索</a>
+          {{ else }}
+            <a href="/en/projects/">Research</a>
+            <a href="/en/cv/">CV</a>
+            <a href="/en/about/">About</a>
+            <a href="/en/literature/">Literature</a>
+            <a href="/en/search/">Search</a>
+          {{ end }}
+          <a href="https://github.com/LAJ-THU" target="_blank" rel="noopener">GitHub</a>
+          <a href="mailto:laj22@mails.tsinghua.edu.cn">Email</a>
         </div>
       </div>
 
-      <!-- ===== 第二列：微信公众号 ===== -->
-      <div class="w-100 w-third-l mb4 mb0-l">
-        <h4 class="f6 fw6 mb2">微信公众号</h4>
-
-        <img src="/images/wechat_qrcode_complex.jpeg"
-             alt="微信公众号二维码"
-             class="db mb2"
-             style="max-width:120px;">
-
-        <p class="f7 o-70">
-          扫码关注，获取完整解读与最新更新
-        </p>
-
-        <a href="https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=MzkxMDYwMzIzMA=="
-           class="link white-80 dim f6">
-          公众号主页 →
-        </a>
+      <!-- Column 2: WeChat Official Account -->
+      <div>
+        <h4 class="ba-footer__title">{{ if $isZh }}微信公众号 · 蓝极随笔{{ else }}WeChat · Lanji Notes{{ end }}</h4>
+        <div class="ba-footer__qr-wrap">
+          <img src="/images/wechat_qrcode_complex.jpeg" alt="蓝极随笔 微信公众号二维码" class="ba-footer__qr">
+          <div>
+            <p class="ba-footer__desc" style="margin-bottom: 10px; font-size: 0.84rem;">
+              {{ if $isZh }}
+                累计 130+ 篇原创、7,000+ 订阅，聚焦 AI4S 与蛋白设计深度解读。
+              {{ else }}
+                130+ original essays &amp; 7,000+ subscribers on AI4S and protein design.
+              {{ end }}
+            </p>
+            <a href="https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=MzkxMDYwMzIzMA==" target="_blank" rel="noopener" style="font-size: 0.84rem; color: #38bdf8;">
+              {{ if $isZh }}访问公众号主页 →{{ else }}WeChat Profile →{{ end }}
+            </a>
+          </div>
+        </div>
       </div>
 
-      <!-- ===== 第三列：小红书 ===== -->
-      <div class="w-100 w-third-l">
-        <h4 class="f6 fw6 mb2">小红书</h4>
-
-        <img src="/images/xhs_qrcode.jpg"
-             alt="小红书二维码"
-             class="db mb2"
-             style="max-width:100px;">
-
-        <p class="f7 o-70">
-          AI4S / 科研工具 / 学术思考碎片化记录
-        </p>
-
-        <a href="https://www.xiaohongshu.com/user/profile/5f3dc4ef00000000010031b9"
-           target="_blank"
-           rel="noopener"
-           class="link white-80 dim f6">
-          访问小红书主页 →
-        </a>
+      <!-- Column 3: Xiaohongshu -->
+      <div>
+        <h4 class="ba-footer__title">{{ if $isZh }}小红书 · 科研随记{{ else }}Xiaohongshu{{ end }}</h4>
+        <div class="ba-footer__qr-wrap">
+          <img src="/images/xhs_qrcode.jpg" alt="小红书二维码" class="ba-footer__qr">
+          <div>
+            <p class="ba-footer__desc" style="margin-bottom: 10px; font-size: 0.84rem;">
+              {{ if $isZh }}
+                AI4S 科研工具、前沿论文速览与博士日常思考。
+              {{ else }}
+                Bite-sized notes on AI4S tools, papers, and Ph.D. research life.
+              {{ end }}
+            </p>
+            <a href="https://www.xiaohongshu.com/user/profile/5f3dc4ef00000000010031b9" target="_blank" rel="noopener" style="font-size: 0.84rem; color: #38bdf8;">
+              {{ if $isZh }}访问小红书主页 →{{ else }}Visit Profile →{{ end }}
+            </a>
+          </div>
+        </div>
       </div>
 
     </div>
 
-    <!-- ===== 底部版权 ===== -->
-    <div class="bt b--white-10 pt3 mt4 f7 o-60">
-      © {{ now.Year }} 蓝极 BlueArctic
+    <div class="ba-footer__bottom">
+      <span>© {{ now.Year }} Anji Liu · BlueArctic (蓝极). All rights reserved.</span>
+      <span>Beijing, China · Built with Hugo</span>
     </div>
-
   </div>
-
 </footer>

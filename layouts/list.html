@@ -1,0 +1,140 @@
+{{ define "main" }}
+{{ $isZh := eq .Language.Lang "zh" }}
+
+<section class="ba-page-header">
+  <div class="ba-container">
+    <span class="ba-badge ba-badge--accent">{{ if eq .Kind "term" }}# {{ .Title }}{{ else }}{{ .Title }}{{ end }}</span>
+    <h1 class="ba-page-header__title">{{ .Title }}</h1>
+    {{ with .Description }}
+      <p class="ba-page-header__desc">{{ . }}</p>
+    {{ end }}
+    {{ if gt (len .Pages) 0 }}
+      {{ $latest := (index (sort .Pages "Date" "desc") 0).Date }}
+      <p style="margin: 14px 0 0; font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono);">
+        {{ if $isZh }}
+          共收录 {{ len .Pages }} 篇内容{{ if not $latest.IsZero }} · 最近更新于 {{ $latest.Format "2006-01-02" }}{{ end }}
+        {{ else }}
+          {{ len .Pages }} entries{{ if not $latest.IsZero }} · Last updated {{ $latest.Format "2006-01-02" }}{{ end }}
+        {{ end }}
+      </p>
+    {{ end }}
+  </div>
+</section>
+
+<section class="ba-section" style="padding-top: 36px;">
+  <div class="ba-container">
+
+    <!-- Optional _index.md body (e.g. Search page, Projects intro, etc.) -->
+    {{ if .Content }}
+      <div class="ba-prose" style="margin-bottom: 36px; max-width: none;">
+        {{ .Content }}
+      </div>
+    {{ end }}
+
+    <!-- Literature Topic & Tag Filters -->
+    {{ if eq .Section "literature" }}
+      <div class="ba-filter-box">
+        <span class="ba-filter-box__label">{{ if $isZh }}按专题快速浏览{{ else }}Browse by Topic{{ end }}</span>
+        <div class="ba-pills" style="margin-bottom: 18px;">
+          {{ $topics := slice
+            (dict "name" "Binder 设计" "en" "Binder Design" "tag" "binder")
+            (dict "name" "RFdiffusion" "en" "RFdiffusion" "tag" "rfdiffusion")
+            (dict "name" "虚拟筛选" "en" "Virtual Screening" "tag" "virtual screening")
+            (dict "name" "AlphaFold 生态" "en" "AlphaFold Ecosystem" "tag" "alphafold")
+            (dict "name" "Science 系列" "en" "Science Series" "tag" "science")
+          }}
+          {{ range $topics }}
+            <a href="{{ "/tags/" | relLangURL }}{{ .tag | urlize }}/" class="ba-pill">
+              {{ if $isZh }}{{ .name }}{{ else }}{{ .en }}{{ end }}
+            </a>
+          {{ end }}
+          <a href="{{ if $isZh }}/zh/search/{{ else }}/en/search/{{ end }}" class="ba-pill" style="border-style: dashed;">
+            🔍 {{ if $isZh }}全文搜索{{ else }}Search{{ end }}
+          </a>
+        </div>
+
+        {{ $tagList := slice }}
+        {{ range $name, $taxonomy := .Site.Taxonomies.tags }}
+          {{ $pages := where $taxonomy.Pages "Section" "literature" }}
+          {{ $count := len $pages }}
+          {{ if ge $count 1 }}
+            {{ $tagList = $tagList | append (dict "name" $name "count" $count) }}
+          {{ end }}
+        {{ end }}
+        {{ $sorted := sort $tagList "count" "desc" }}
+        {{ if gt (len $sorted) 0 }}
+          <span class="ba-filter-box__label">{{ if $isZh }}热门标签{{ else }}Popular Tags{{ end }}</span>
+          <div class="ba-pills">
+            {{ $currentTag := "" }}
+            {{ if eq .Kind "term" }}{{ $currentTag = .Title | lower }}{{ end }}
+            {{ range first 14 $sorted }}
+              {{ $isActive := eq (lower .name) $currentTag }}
+              <a href="{{ "/tags/" | relLangURL }}{{ .name | urlize }}/" class="ba-pill {{ if $isActive }}is-active{{ end }}">
+                <span>{{ .name }}</span>
+                <span class="ba-pill__count">{{ .count }}</span>
+              </a>
+            {{ end }}
+          </div>
+        {{ end }}
+      </div>
+    {{ end }}
+
+    <!-- Cards Grid -->
+    {{ if and (not .Params.hide_list) (gt (len .Paginator.Pages) 0) }}
+      <div class="ba-post-grid">
+        {{ range .Paginator.Pages }}
+          <article class="ba-post-card">
+            <div>
+              <div class="ba-post-card__meta">
+                <span>{{ with .CurrentSection.Title }}{{ . }}{{ else }}Article{{ end }}</span>
+                {{ if not .Date.IsZero }}<time>{{ .Date.Format "2006-01-02" }}</time>{{ end }}
+              </div>
+
+              <h2 class="ba-post-card__title">
+                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+              </h2>
+
+              <p class="ba-post-card__summary">
+                {{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 140 }}{{ end }}
+              </p>
+            </div>
+
+            <div class="ba-post-card__actions">
+              <a href="{{ .RelPermalink }}" class="ba-btn ba-btn--secondary ba-btn--sm">
+                {{ if $isZh }}阅读全文{{ else }}Read More{{ end }}
+              </a>
+              {{ if .Params.externalLink }}
+                <a href="{{ .Params.externalLink }}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
+                  {{ if $isZh }}去公众号阅读 →{{ else }}WeChat →{{ end }}
+                </a>
+              {{ end }}
+            </div>
+          </article>
+        {{ end }}
+      </div>
+
+      <!-- Pagination -->
+      {{ if gt .Paginator.TotalPages 1 }}
+        <ul class="ba-pagination">
+          {{ if .Paginator.HasPrev }}
+            <li><a href="{{ .Paginator.Prev.URL }}">←</a></li>
+          {{ end }}
+          {{ range .Paginator.Pagers }}
+            <li class="{{ if eq . $.Paginator }}is-active{{ end }}">
+              {{ if eq . $.Paginator }}
+                <span>{{ .PageNumber }}</span>
+              {{ else }}
+                <a href="{{ .URL }}">{{ .PageNumber }}</a>
+              {{ end }}
+            </li>
+          {{ end }}
+          {{ if .Paginator.HasNext }}
+            <li><a href="{{ .Paginator.Next.URL }}">→</a></li>
+          {{ end }}
+        </ul>
+      {{ end }}
+    {{ end }}
+
+  </div>
+</section>
+{{ end }}

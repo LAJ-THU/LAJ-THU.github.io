@@ -1,36 +1,21 @@
 ---
-title: "搜索"
-featured_image: "/images/arctic_hr.JPG"
-description: 搜索你感兴趣的文章、工具与话题
+title: "站内搜索"
+description: "搜索 AI4S 文献解读、蛋白质设计工具、项目与标签。"
 ---
 
-<div style="max-width:760px;margin:0 auto;padding:2rem 1rem;">
-
-  <p style="color:#555;font-size:17px;">
-    只是站在了巨人的肩膀上
-  </p>
-
-  <div id="search-app" style="margin-top:1.5rem;">
+<div id="search-app" style="max-width: 960px;">
+  <div class="ba-search-box">
     <input
       id="search-input"
+      class="ba-search-input"
       type="text"
-      placeholder="搜索文章标题、摘要、标签…（按 / 快速聚焦）"
-      style="
-        width:100%;
-        padding:14px 16px;
-        font-size:16px;
-        border-radius:12px;
-        border:1px solid #ddd;
-        outline:none;
-        transition:all .2s ease;
-        box-sizing:border-box;
-      "
-      onfocus="this.style.borderColor='#999'"
-      onblur="this.style.borderColor='#ddd'"
+      placeholder="搜索文章标题、摘要、标签，例如 RFdiffusion、Binder、ProSeek…"
+      autocomplete="off"
     >
-    <div id="search-meta" style="margin-top:1rem;font-size:14px;color:#888;"></div>
-    <div id="search-results" style="margin-top:1.5rem;"></div>
+    <span class="ba-search-kbd">/</span>
   </div>
+  <div id="search-meta" style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 20px; font-family: var(--font-mono);"></div>
+  <div id="search-results"></div>
 </div>
 
-<script src="/js/search.js"></script>
+<script src="/js/search.js?v=20261210"></script>

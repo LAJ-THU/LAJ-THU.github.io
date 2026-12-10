@@ -1,0 +1,46 @@
+{{ define "main" }}
+{{ $isZh := eq .Language.Lang "zh" }}
+
+<section class="ba-page-header">
+  <div class="ba-container">
+    <span class="ba-badge ba-badge--accent">{{ if $isZh }}标签归档{{ else }}Tag Archive{{ end }}</span>
+    <h1 class="ba-page-header__title"># {{ .Title }}</h1>
+    <p class="ba-page-header__desc">
+      {{ if $isZh }}共找到 {{ len .Pages }} 篇与「{{ .Title }}」相关的文章。{{ else }}{{ len .Pages }} articles tagged with "{{ .Title }}".{{ end }}
+    </p>
+  </div>
+</section>
+
+<section class="ba-section" style="padding-top: 36px;">
+  <div class="ba-container">
+    <div class="ba-post-grid">
+      {{ range .Pages }}
+        <article class="ba-post-card">
+          <div>
+            <div class="ba-post-card__meta">
+              <span>{{ with .CurrentSection.Title }}{{ . }}{{ else }}Article{{ end }}</span>
+              {{ if not .Date.IsZero }}<time>{{ .Date.Format "2006-01-02" }}</time>{{ end }}
+            </div>
+            <h2 class="ba-post-card__title">
+              <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            </h2>
+            <p class="ba-post-card__summary">
+              {{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 140 }}{{ end }}
+            </p>
+          </div>
+          <div class="ba-post-card__actions">
+            <a href="{{ .RelPermalink }}" class="ba-btn ba-btn--secondary ba-btn--sm">
+              {{ if $isZh }}阅读全文{{ else }}Read More{{ end }}
+            </a>
+            {{ if .Params.externalLink }}
+              <a href="{{ .Params.externalLink }}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
+                {{ if $isZh }}去公众号阅读 →{{ else }}WeChat →{{ end }}
+              </a>
+            {{ end }}
+          </div>
+        </article>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

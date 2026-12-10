@@ -1,113 +1,48 @@
 ---
-title: "我是谁"
-date: '2026-01-07T20:25:49+08:00'
+title: "关于我"
+date: 2026-12-10
 draft: false
-featured_image: "/images/me_at_Busan.JPG" 
-description: "清华大学结构生物学博士生 | AI4S 爱好者"
+description: "刘安吉（蓝极）— 清华大学生物学博士生，专注蛋白与多肽从头设计及 AI 方法。"
 ---
 
-<div style="display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 40px; background: #f9f9f9; padding: 20px; border-radius: 10px;">
-    <div style="flex: 0 0 160px;">
-        <img src="/images/me_at_Hangzhou.JPG" style="width: 100%; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-        <div style="margin-top: 15px; text-align: center;">
-             <a href="https://github.com/LAJ-THU" target="_blank" style="text-decoration: none; margin-right: 10px;">
-                <img src="https://img.shields.io/badge/GitHub-LAJ--THU-181717?style=flat&logo=github" alt="GitHub">
-            </a>
-            <a href="mailto:andyliu0121@qq.com" style="text-decoration: none;">
-                <img src="https://img.shields.io/badge/Email-Contact-blue?style=flat&logo=gmail" alt="Email">
-            </a>
-        </div>
+<div class="ba-cv-header" style="margin-bottom: 32px;">
+  <div class="ba-cv-header__main">
+    <img src="/images/me_at_Hangzhou.JPG" alt="刘安吉" class="ba-cv-avatar">
+    <div>
+      <h2 style="margin: 0 0 6px; border: none; padding: 0; font-size: 1.55rem;">刘安吉 (Anji Liu)</h2>
+      <p style="margin: 0 0 10px; color: var(--text-secondary);">
+        清华大学 生物学博士研究生 · 导师：闫创业教授 · 「蓝极随笔」创始人
+      </p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="/zh/cv/" class="ba-btn ba-btn--primary ba-btn--sm">查看完整简历</a>
+        <a href="https://github.com/LAJ-THU" target="_blank" rel="noopener" class="ba-btn ba-btn--secondary ba-btn--sm">GitHub</a>
+        <a href="mailto:laj22@mails.tsinghua.edu.cn" class="ba-btn ba-btn--secondary ba-btn--sm">联系邮箱</a>
+      </div>
     </div>
-    <div style="flex: 1;">
-        <h2 style="margin-top: 0; margin-bottom: 10px; border-bottom: none;">刘安吉 (Andy Liu)</h2>
-        <p style="color: #666; font-weight: bold; margin-bottom: 15px;">
-            清华大学 结构生物学博士生 | AI4S 开发者
-        </p>
-        <p style="font-size: 15px; line-height: 1.6;">
-            你好！我是一名游走在 <b>“湿实验”</b> 与 <b>“干实验”</b> 边缘的探索者。
-            <br>
-            我的核心目标是利用深度学习模型（AlphaFold, RFdiffusion）理解并“设计”蛋白质结构与功能。
-        </p>
-        <p style="margin-top: 20px;">
-            <a href="files/my_cv.pdf" style="background-color: #24292e; color: white; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-size: 14px; display: inline-block;">
-                📥 下载完整简历 (PDF)
-            </a>
-        </p>
-    </div>
+  </div>
 </div>
 
----
+## 你好，我是蓝极
 
-## 🎓 教育背景 (Education)
+我是**刘安吉**，目前在**清华大学**闫创业教授课题组攻读生物学博士学位（预计 2027 年毕业）；本科毕业于**上海科技大学**生物医学工程专业（GPA 3.86/4.00，专业排名 1/35）。
 
-**清华大学 (Tsinghua University)** | 博士生在读
-* 2022 - 至今 | 生物学
+我的研究始于真实的蛋白与多肽设计一线。从 2023 年起，我主导搭建了覆盖小蛋白、纳米抗体与多肽的从头设计计算流程，并在 **IL-33**（湿实验 K<sub>D</sub> = 8 nM）以及 **LRP1、SFXN1、NK2R、MCT1、B0AT1** 等高难度膜蛋白靶点上拿到了实测结合分子。
 
-**上海科技大学 (ShanghaiTech University)** | 本科
-* 2018 - 2022 | 生物医学工程
+在大量实战中，有两个问题反复卡住设计效率：
+1. **binder 该结合靶点的哪一块？** → 为此开发了 **ProSeek**（一作已投 *Nature Methods*），用可迁移的残基级相互作用表征指导结合位点选择与热点约束，在 PD-L1 前瞻性设计中实现 18/30 实测结合、3 个进入 100 nM 以内。
+2. **已有模板里哪些残基必须保住、哪些可以放开重设计？** → 为此开发了 **ProSeek-Refine**，通过累积残基锁定与共享前沿 beam search 实现可迭代 binder 优化，并在 NK2R 多肽上拿到 EC<sub>50</sub> = 30.65 nM、选择性 4.69 倍的实测结果。
 
----
+在此底座上，我还推进了 **FuncFlow**（功能感知的可变长度蛋白编辑）与 **ProSEEK-Water**（经晶体学 omit density 验证的结构水预测），均已投 *NeurIPS 2026 AI4DD Workshop*。2026 年暑期在**元思生肽（Syneron Bio）**担任算法实习生，负责面向高成药性大环肽的三维从头生成模型研发。
 
-## 🧬 研究聚焦 (Research Focus)
+## 蓝极随笔 · AI4S 科学传播
 
-我关注 **结构生物学 × 人工智能 (AI4S)** 的交叉领域，致力于将生成式 AI 作为结构生物学的“分子工具”。
+科研之外，我独立运营技术公众号**「蓝极随笔」**，长期撰写 AI4S、蛋白设计与 AI 制药方向的深度论文精读与行业分析：
+- 累计 **130+ 篇原创**，约 **7,000 名订阅者**（以高校科研人员与 Biotech 从业者为主）
+- 行业分析文章常年 2,000+ 阅读，单篇最高 **1.1 万**
+- 代表文章获**《知识分子》**转载，阅读量 **1.5 万**
 
-### 🚀 进行中的项目 (Selected Projects)
+## 联系方式
 
-#### 1. 膜蛋白结构解析的“AI 助攻”：Binder 设计
-针对难以解析的复杂膜蛋白，利用 **RFdiffusion** 和 **ProteinMPNN** 从头设计特异性结合蛋白（Binder），以锁定特定构象。
-* **SFXN1 线粒体膜蛋白：** 设计构象选择性 Binder，缓解结构解析中的构象异质性问题。
-* **LRP1 多结构域受体：** 针对特定结构域设计 Binder，辅助冷冻电镜（Cryo-EM）颗粒重构。
-* **Nav 钠离子通道：** 利用生成式模型引导 Binder 偏向结合 **Resting State**，捕捉离子通道的瞬态构象。
-
-#### 2. 多肽与抗体的理性工程化
-* **天然毒素改造：** 以毒素多肽为骨架，探索“序列–结构–功能”的可设计空间，开发靶向离子通道的先导分子。
-* **纳米抗体 (Nanobody) 优化：** 针对 **IL-33** 靶点，结合结构信息与 AI 模型优化抗体的亲和力与稳定性。
-
----
-
-## 🛠 技术能力 (Technical Skills)
-
-<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px;">
-    <div style="flex: 1 1 300px; background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid #6f42c1; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-        <h4 style="margin-top: 0; color: #6f42c1;">🤖 AI & Modeling</h4>
-        <div style="line-height: 1.8;">
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">AlphaFold2/3</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">RFdiffusion</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">ProteinMPNN</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">Boltzgen</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">PyTorch</span>
-        </div>
-    </div>
-    <div style="flex: 1 1 300px; background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid #28a745; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-        <h4 style="margin-top: 0; color: #28a745;">🧪 Wet Lab & Structure</h4>
-        <div style="line-height: 1.8;">
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">Cryo-EM (Data Proc)</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">PyMOL / ChimeraX</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">GROMACS</span>
-        </div>
-    </div>
-    <div style="flex: 1 1 300px; background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid #0366d6; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-        <h4 style="margin-top: 0; color: #0366d6;">💻 Development</h4>
-        <div style="line-height: 1.8;">
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">Python</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">Linux / Shell (HPC)</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">Git / Actions</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">Docker</span>
-        </div>
-    </div>
-    <div style="flex: 1 1 300px; background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid #fd7e14; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-        <h4 style="margin-top: 0; color: #fd7e14;">📝 Writing & Docs</h4>
-        <div style="line-height: 1.8;">
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">LaTeX</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">Markdown</span>
-            <span style="background: #e9ecef; padding: 4px 10px; border-radius: 4px; font-size: 14px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">Hugo</span>
-        </div>
-    </div>
-</div>
-
----
-
-> 📫 **联系方式 (Contact)**
-> * **Email:** [andyliu0121@qq.com](mailto:andyliu0121@qq.com)
-> * **WeChat Official:** 蓝极随笔
+- **学术邮箱**：[laj22@mails.tsinghua.edu.cn](mailto:laj22@mails.tsinghua.edu.cn)
+- **GitHub**：[github.com/LAJ-THU](https://github.com/LAJ-THU)
+- **微信公众号**：蓝极随笔（页面底部扫码关注）

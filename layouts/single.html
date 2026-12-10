@@ -1,0 +1,123 @@
+{{ define "main" }}
+{{ $isZh := eq .Language.Lang "zh" }}
+{{ $isCV := eq .Params.layout "cv" }}
+
+{{ if $isCV }}
+  <!-- Custom Full-Width CV Layout -->
+  <div class="ba-cv-wrap">
+    {{ .Content }}
+  </div>
+{{ else }}
+  <!-- Standard Editorial Single Page / Article -->
+  <section class="ba-page-header">
+    <div class="ba-container ba-container--narrow">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        {{ with .CurrentSection }}
+          <a href="{{ .RelPermalink }}" class="ba-badge ba-badge--accent">{{ .Title }}</a>
+        {{ end }}
+        {{ if not .Date.IsZero }}
+          <span class="ba-badge">{{ .Date.Format "2006-01-02" }}</span>
+        {{ end }}
+        {{ if gt .ReadingTime 0 }}
+          <span class="ba-badge">
+            {{ if $isZh }}约 {{ .ReadingTime }} 分钟阅读{{ else }}{{ .ReadingTime }} min read{{ end }}
+          </span>
+        {{ end }}
+      </div>
+
+      <h1 class="ba-page-header__title">{{ .Title }}</h1>
+
+      {{ with .Description }}
+        <p class="ba-page-header__desc">{{ . }}</p>
+      {{ end }}
+
+      {{ if .Params.externalLink }}
+        <div style="margin-top: 18px;">
+          <a href="{{ .Params.externalLink }}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
+            {{ if $isZh }}前往微信公众号阅读原文 →{{ else }}Read Original on WeChat →{{ end }}
+          </a>
+        </div>
+      {{ end }}
+    </div>
+  </section>
+
+  {{ $hasToc := and (gt (len .TableOfContents) 80) (ne .Params.toc false) }}
+  <div class="ba-container">
+    <div class="ba-article-layout {{ if not $hasToc }}ba-article-layout--no-aside{{ end }}">
+
+      <!-- Main Article Content -->
+      <article class="ba-prose">
+        {{ .Content }}
+
+        <!-- Tags -->
+        {{ with .Params.tags }}
+          <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border);">
+            <div class="ba-pills">
+              {{ range . }}
+                <a href="{{ "/tags/" | relLangURL }}{{ . | urlize }}/" class="ba-pill"># {{ . }}</a>
+              {{ end }}
+            </div>
+          </div>
+        {{ end }}
+
+        <!-- Further Reading / WeChat CTA Box -->
+        {{ if .CurrentSection }}
+          <div class="ba-filter-box" style="margin-top: 32px;">
+            <span class="ba-filter-box__label">{{ if $isZh }}延伸阅读{{ else }}Continue Reading{{ end }}</span>
+            <p style="margin: 0 0 14px; font-size: 0.94rem; color: var(--text-secondary);">
+              {{ if $isZh }}
+                本文收录于 <strong>{{ .CurrentSection.Title }}</strong> 栏目。
+              {{ else }}
+                Filed under <strong>{{ .CurrentSection.Title }}</strong>.
+              {{ end }}
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <a href="{{ .CurrentSection.RelPermalink }}" class="ba-btn ba-btn--secondary ba-btn--sm">
+                ← {{ if $isZh }}返回 {{ .CurrentSection.Title }}{{ else }}Back to {{ .CurrentSection.Title }}{{ end }}
+              </a>
+              {{ if .Params.externalLink }}
+                <a href="{{ .Params.externalLink }}" target="_blank" rel="noopener" class="ba-btn ba-btn--wechat ba-btn--sm">
+                  {{ if $isZh }}去公众号阅读完整版 →{{ else }}Read Full Version on WeChat →{{ end }}
+                </a>
+              {{ end }}
+            </div>
+          </div>
+        {{ end }}
+
+        <!-- Sibling Articles -->
+        {{ if .CurrentSection }}
+          {{ $siblings := where .CurrentSection.Pages "Permalink" "ne" .Permalink }}
+          {{ if gt (len $siblings) 0 }}
+            <div style="margin-top: 36px;">
+              <h3 style="margin-top: 0; font-size: 1.1rem;">
+                {{ if $isZh }}同栏目近期文章{{ else }}More in {{ .CurrentSection.Title }}{{ end }}
+              </h3>
+              <ul style="list-style: none; padding: 0; margin: 12px 0 0;">
+                {{ range first 4 $siblings }}
+                  <li style="margin-bottom: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elevated);">
+                    <a href="{{ .RelPermalink }}" style="font-weight: 600; color: var(--text-primary);">{{ .Title }}</a>
+                    {{ if not .Date.IsZero }}
+                      <span style="display: block; font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px;">{{ .Date.Format "2006-01-02" }}</span>
+                    {{ end }}
+                  </li>
+                {{ end }}
+              </ul>
+            </div>
+          {{ end }}
+        {{ end }}
+      </article>
+
+      <!-- Sticky TOC Sidebar -->
+      {{ if $hasToc }}
+        <aside class="ba-aside">
+          <div class="ba-toc">
+            <div class="ba-toc__title">{{ if $isZh }}目录 · Contents{{ else }}On This Page{{ end }}</div>
+            {{ .TableOfContents }}
+          </div>
+        </aside>
+      {{ end }}
+
+    </div>
+  </div>
+{{ end }}
+{{ end }}

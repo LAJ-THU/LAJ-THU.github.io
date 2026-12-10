@@ -5,62 +5,66 @@ theme = 'ananke'
 defaultContentLanguage = 'en'
 defaultContentLanguageInSubdir = true
 
-# 2. 社交链接 (会显示在每个页面底部)
 [params]
   github = "https://github.com/LAJ-THU"
 
-# 2. 关键配置：允许 HTML 渲染（必须放在这里）
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
+  [markup.tableOfContents]
+    endLevel = 3
+    ordered = false
+    startLevel = 2
 
 [languages]
 
   [languages.en]
     languageName = "English"
     languageCode = "en-us"
-    title = "BlueArctic"  # 左上角显示的网站名(建议短一点)
+    title = "BlueArctic · Anji Liu"
     weight = 1
     contentDir = "content/en"
 
     [[languages.en.menu.main]]
-      name = "About Me"
-      url = "/en/about/"
+      name = "Research"
+      url = "/en/projects/"
       weight = 10
     [[languages.en.menu.main]]
-      name = "Projects"
-      url = "/en/projects/"
+      name = "CV"
+      url = "/en/cv/"
       weight = 20
     [[languages.en.menu.main]]
-      name = "AI4S Literature"
+      name = "Literature"
       url = "/en/literature/"
       weight = 30
     [[languages.en.menu.main]]
-      name = "AI4S Tutorial"
+      name = "Tutorials"
       url = "/en/tutorial/"
       weight = 40
     [[languages.en.menu.main]]
-      name = "My Whisper"
-      url = "/en/whisper/"
+      name = "About"
+      url = "/en/about/"
       weight = 50
+    [[languages.en.menu.main]]
+      name = "Search"
+      url = "/en/search/"
+      weight = 60
 
-  # --- 中文版设置 ---
   [languages.zh]
     languageName = "中文"
     languageCode = "zh-cn"
-    title = "蓝极" 
+    title = "蓝极 · 刘安吉"
     weight = 2
     contentDir = "content/zh"
-    
-    # 中文菜单 (对应上面的5个，但显示中文)
+
     [[languages.zh.menu.main]]
-      name = "我是谁"
-      url = "/zh/about/"
+      name = "研究项目"
+      url = "/zh/projects/"
       weight = 10
     [[languages.zh.menu.main]]
-      name = "我做过什么"
-      url = "/zh/projects/"
+      name = "个人简历"
+      url = "/zh/cv/"
       weight = 20
     [[languages.zh.menu.main]]
       name = "文献解读"
@@ -71,9 +75,13 @@ defaultContentLanguageInSubdir = true
       url = "/zh/tutorial/"
       weight = 40
     [[languages.zh.menu.main]]
-      name = "蓝极呢喃"
-      url = "/zh/whisper/"
+      name = "关于我"
+      url = "/zh/about/"
       weight = 50
+    [[languages.zh.menu.main]]
+      name = "搜索"
+      url = "/zh/search/"
+      weight = 60
 
 [related]
   threshold = 80
@@ -92,7 +100,5 @@ defaultContentLanguageInSubdir = true
   home = ["HTML", "RSS", "JSON"]
   section = ["HTML", "RSS", "JSON"]
 
-[[languages.zh.menu.main]]
-  name = "搜索"
-  url = "/zh/search/"
-  weight = 5
+[pagination]
+  pagerSize = 12

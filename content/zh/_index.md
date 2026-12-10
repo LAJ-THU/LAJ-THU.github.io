@@ -1,8 +1,6 @@
 ---
-title: "蓝极：看到极地的那抹蓝"
-date: 2026-01-07T20:25:49+08:00
+title: "蓝极 · 刘安吉"
+date: 2026-12-10
 draft: false
-featured_image: "/images/arctic.JPG" 
-description: "结构生物学博士生 | AI4S 探索者"
+description: "刘安吉（蓝极）— 清华大学生物学博士生，专注蛋白与多肽从头设计、ProSeek 相互作用建模与 AI4S 前沿文献解读。"
 ---
-**欢迎来到蓝极。** 这里是我探索蛋白质结构与人工智能交叉领域的数字花园。
