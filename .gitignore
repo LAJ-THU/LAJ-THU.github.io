@@ -1,0 +1,12 @@
+# Hugo build outputs (built automatically by GitHub Actions)
+public/
+resources/_gen/
+.hugo_build.lock
+
+# macOS / OS junk
+.DS_Store
+**/.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
