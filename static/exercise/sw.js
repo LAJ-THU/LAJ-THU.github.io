@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dorm-fitness-v3';
+const CACHE_NAME = 'dorm-fitness-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {

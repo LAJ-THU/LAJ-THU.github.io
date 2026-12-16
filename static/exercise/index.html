@@ -461,6 +461,7 @@
         function defaultState() {
             return {
                 settings: { theme: 'light', cardioKcalGoal: 250, calorieGoal: 1850, waterGoal: 2250, defaultWeight: 70 },
+                aiConfig: { baseUrl: 'https://api.moonshot.cn/v1/chat/completions', model: 'moonshot-v1-8k-vision-preview', apiKey: '' },
                 cardioTypes: JSON.parse(JSON.stringify(DEFAULT_CARDIO_TYPES)),
                 plans: JSON.parse(JSON.stringify(DEFAULT_PLANS)),
                 activePlanId: 'plan_dorm',
@@ -474,6 +475,7 @@
                 const p = JSON.parse(raw), d = defaultState();
                 return {
                     settings: { ...d.settings, ...(p.settings || {}) },
+                    aiConfig: { ...d.aiConfig, ...(p.aiConfig || {}) },
                     cardioTypes: Array.isArray(p.cardioTypes) && p.cardioTypes.length ? p.cardioTypes : d.cardioTypes,
                     plans: Array.isArray(p.plans) && p.plans.length ? p.plans : d.plans,
                     activePlanId: p.activePlanId || d.activePlanId,
@@ -882,7 +884,117 @@
             }).join('');
             document.getElementById('weightInput').value = l.diet.weight ?? '';
         }
-        function onAiCamera() { alert('📷 AI 拍照识热量（敬请期待）\n\n已预留视觉大模型 API 接口位置：后续接入 Gemini / 通义千问 / OpenAI 视觉接口后，拍一下餐盘即可自动识别菜品与热量并一键计入餐次！'); }
+        let aiTargetMeal = 'lunch', aiResults = [], aiSummary = '', aiImgPreview = '', aiLoading = false, aiError = '', showAiCfg = false;
+        function onAiCamera() {
+            const h = new Date().getHours();
+            aiTargetMeal = h < 10 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snack';
+            showAiCfg = !appState.aiConfig.apiKey;
+            aiError = '';
+            renderAiModal();
+        }
+        function renderAiModal() {
+            const cfg = appState.aiConfig;
+            const selKcal = aiResults.filter(x => x.checked).reduce((a, b) => a + b.kcal, 0);
+            openModal(`<div class="flex justify-between items-center">
+                    <h3 class="text-base font-bold">📷 AI 拍照识热量</h3>
+                    <div class="flex items-center gap-3">
+                        <button onclick="showAiCfg=!showAiCfg;renderAiModal()" class="text-xs font-semibold text-[#007aff]">${showAiCfg ? '收起配置' : 'API配置'}</button>
+                        <button onclick="closeModal()" class="text-xs text-[#8e8e93]">关闭</button>
+                    </div>
+                </div>
+                ${showAiCfg || !cfg.apiKey ? `<div class="bg-white dark:bg-[#2c2c2e] rounded-2xl p-3.5 space-y-2.5 text-xs">
+                    <p class="text-[#8e8e93]">🔑 填入 Kimi API Key（仅存在本机浏览器，不上传第三方）</p>
+                    <input id="aiKeyInput" type="password" value="${cfg.apiKey || ''}" placeholder="sk-xxxxxxxxxxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e]">
+                    <div class="flex gap-1.5">
+                        <button onclick="appState.aiConfig.model='moonshot-v1-8k-vision-preview';renderAiModal()" class="px-2.5 py-1 rounded-full font-semibold ${cfg.model === 'moonshot-v1-8k-vision-preview' ? 'bg-[#007aff] text-white' : 'bg-[#f2f2f7] dark:bg-[#1c1c1e]'}">Kimi 视觉(推荐)</button>
+                        <button onclick="appState.aiConfig.model='kimi-k2.5';renderAiModal()" class="px-2.5 py-1 rounded-full font-semibold ${cfg.model === 'kimi-k2.5' ? 'bg-[#007aff] text-white' : 'bg-[#f2f2f7] dark:bg-[#1c1c1e]'}">kimi-k2.5</button>
+                    </div>
+                    <input id="aiModelInput" value="${cfg.model}" placeholder="模型名" class="w-full px-3 py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] text-[11px]">
+                    <input id="aiUrlInput" value="${cfg.baseUrl}" placeholder="API 地址" class="w-full px-3 py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] text-[11px]">
+                    <button onclick="saveAiCfg()" class="w-full py-2 rounded-xl bg-[#007aff] text-white font-semibold tap-active">保存 API 配置</button>
+                </div>` : ''}
+                <div class="grid grid-cols-4 gap-1 bg-[#e5e5ea] dark:bg-[#2c2c2e] p-1 rounded-2xl text-xs font-semibold">
+                    ${MEAL_META.map(m => `<button onclick="aiTargetMeal='${m.key}';renderAiModal()" class="py-1.5 rounded-xl ${aiTargetMeal === m.key ? 'bg-white dark:bg-[#1c1c1e] shadow-xs' : 'text-[#8e8e93]'}">${m.icon}${m.label}</button>`).join('')}
+                </div>
+                <div class="bg-white dark:bg-[#2c2c2e] rounded-2xl p-4 text-center space-y-3">
+                    ${aiImgPreview ? `<img src="${aiImgPreview}" class="w-full h-40 object-cover rounded-2xl">` : ''}
+                    ${aiLoading ? `<div class="py-3 text-xs font-bold text-[#007aff]">✨ Kimi 正在识别菜品与热量，请稍候...</div>` : `
+                        <label class="block w-full py-3 rounded-2xl bg-[#1c1c1e] dark:bg-white text-white dark:text-black text-xs font-semibold cursor-pointer tap-active">
+                            ${aiImgPreview ? '🔄 重新拍照 / 换一张照片' : '📷 拍照或从相册选择餐盘'}
+                            <input type="file" accept="image/*" onchange="handleAiPhoto(event)" class="hidden">
+                        </label>`}
+                    ${aiError ? `<p class="text-xs text-[#ff2d55] text-left leading-relaxed">${aiError}</p>` : ''}
+                </div>
+                ${aiResults.length ? `<div class="bg-white dark:bg-[#2c2c2e] rounded-2xl p-4 space-y-2.5">
+                    <div class="flex justify-between items-center"><span class="text-xs font-bold">识别结果（可取消勾选）</span><span class="px-2.5 py-0.5 rounded-full bg-[#ff9500]/15 text-[#d97706] text-xs font-bold num-font">共 ${selKcal} 千卡</span></div>
+                    ${aiSummary ? `<p class="text-[11px] text-[#8e8e93]">${aiSummary}</p>` : ''}
+                    <div class="space-y-1.5">${aiResults.map((it, idx) => `<button onclick="aiResults[${idx}].checked=!aiResults[${idx}].checked;renderAiModal()" class="w-full flex justify-between items-center px-3 py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] text-left ${it.checked ? '' : 'opacity-40'}">
+                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${it.checked ? 'bg-[#34c759] text-white' : 'border border-[#c7c7cc]'}">${it.checked ? '✓' : ''}</span><div><div class="text-xs font-bold">${it.name} <span class="font-normal text-[#8e8e93]">${it.spec}</span></div><div class="text-[10px] text-[#8e8e93]">蛋白约 ${it.protein}g</div></div></div>
+                        <span class="text-xs font-bold text-[#d97706] num-font">${it.kcal} 千卡</span>
+                    </button>`).join('')}</div>
+                    <button onclick="confirmAiFoods()" class="w-full py-3 rounded-2xl bg-[#34c759] text-white text-xs font-semibold tap-active">✓ 加入当前餐次（+${selKcal} 千卡）</button>
+                </div>` : ''}`);
+        }
+        function saveAiCfg() {
+            appState.aiConfig.apiKey = document.getElementById('aiKeyInput').value.trim();
+            appState.aiConfig.model = document.getElementById('aiModelInput').value.trim() || 'moonshot-v1-8k-vision-preview';
+            appState.aiConfig.baseUrl = document.getElementById('aiUrlInput').value.trim() || 'https://api.moonshot.cn/v1/chat/completions';
+            saveState(); showAiCfg = false; renderAiModal(); showToast('✅ API 配置已保存');
+        }
+        function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxSide = 1024;
+                        let w = img.width, h = img.height;
+                        if (w > maxSide || h > maxSide) {
+                            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+                            else { w = Math.round(w * maxSide / h); h = maxSide; }
+                        }
+                        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+                        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(cv.toDataURL('image/jpeg', 0.78));
+                    };
+                    img.onerror = reject; img.src = e.target.result;
+                };
+                reader.onerror = reject; reader.readAsDataURL(file);
+            });
+        }
+        async function handleAiPhoto(e) {
+            const file = e.target.files?.[0]; if (!file) return;
+            if (!appState.aiConfig.apiKey) { showAiCfg = true; aiError = '请先填入 Kimi API Key 并保存'; renderAiModal(); return; }
+            aiLoading = true; aiError = ''; aiResults = []; aiSummary = '';
+            try {
+                const dataUrl = await compressImage(file);
+                aiImgPreview = dataUrl; renderAiModal();
+                const prompt = '你是专业营养师。请识别图片中的所有食物/饮品，估算常见份量、热量(kcal)和蛋白质(g)。严格只返回纯 JSON，不要包含 Markdown 代码块，格式：{"summary":"一句话总结","items":[{"name":"食物名","spec":"约150g","kcal":200,"protein":10}]}';
+                const res = await fetch(appState.aiConfig.baseUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + appState.aiConfig.apiKey },
+                    body: JSON.stringify({ model: appState.aiConfig.model, temperature: 0.2, messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: dataUrl } }, { type: 'text', text: prompt }] }] })
+                });
+                const json = await res.json();
+                if (!res.ok || !json.choices) throw new Error(json?.error?.message || `HTTP ${res.status}`);
+                const raw = (json.choices[0].message.content || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+                const match = raw.match(/\{[\s\S]*\}/);
+                const parsed = JSON.parse(match ? match[0] : raw);
+                aiSummary = parsed.summary || '';
+                aiResults = (parsed.items || []).map(it => ({ name: String(it.name || '食物'), spec: String(it.spec || '1份'), kcal: Math.max(0, Math.round(Number(it.kcal) || 0)), protein: Math.max(0, Math.round(Number(it.protein) || 0)), checked: true }));
+                if (!aiResults.length) throw new Error('未识别到食物');
+            } catch (err) {
+                aiError = '识别失败：' + (err.message || '网络或格式错误');
+            } finally {
+                aiLoading = false; renderAiModal();
+            }
+        }
+        function confirmAiFoods() {
+            const chosen = aiResults.filter(x => x.checked); if (!chosen.length) return;
+            const total = chosen.reduce((a, b) => a + b.kcal, 0);
+            chosen.forEach(it => getLog().diet.meals[aiTargetMeal].items.push({ uid: 'ai_' + Date.now() + Math.random(), name: it.name, spec: it.spec, kcal: it.kcal, protein: it.protein }));
+            saveState(); aiResults = []; aiImgPreview = ''; closeModal(); renderAll(); showToast(`✓ 已加入 +${total} 千卡`);
+        }
         function openFoodPicker(mealKey) {
             pickingMeal = mealKey;
             const mLabel = (MEAL_META.find(m => m.key === mealKey) || MEAL_META[1]).label;
