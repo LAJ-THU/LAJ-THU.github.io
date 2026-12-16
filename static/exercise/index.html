@@ -3,1554 +3,977 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>宿舍健身打卡 · 14楼爬楼 × 哑铃力量 × 饮食</title>
-    <meta name="description" content="轻量级宿舍健身打卡 PWA：14楼爬楼计时与热量估算、哑铃力量分组与休息倒计时、饮水与饮食补剂记录，支持离线使用。">
-    <!-- 移动端全屏 PWA Meta 标签 -->
+    <title>动记 · 苹果风健身与饮食打卡</title>
+    <meta name="description" content="极简苹果风健身饮食打卡：自由定制有氧、仿训记力量动作库与多人群训练计划、常见食物热量点选累加。">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="宿舍健身">
-    <meta name="theme-color" id="themeColorMeta" content="#ffffff">
-    <!-- 内置 SVG Favicon（深靛蓝渐变 + 阶梯与哑铃） -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23312e81'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M26 92h20V74h20V56h20V38h16' fill='none' stroke='%2334d399' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='26' y='34' width='8' height='20' rx='3' fill='%23ffffff'/%3E%3Crect x='54' y='34' width='8' height='20' rx='3' fill='%23ffffff'/%3E%3Crect x='34' y='41' width='20' height='6' rx='2' fill='%23e2e8f0'/%3E%3C/svg%3E">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="动记健身">
+    <meta name="theme-color" id="themeColorMeta" content="#f2f2f7">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
     <link rel="apple-touch-icon" id="appleTouchIcon" href="">
-    <link rel="manifest" id="pwaManifest" href="./manifest.webmanifest">
-    <!-- 引入 Tailwind CSS 并启用 class 暗色模式 -->
+    <link rel="manifest" href="./manifest.webmanifest">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    colors: {
+                        iosBg: '#f2f2f7',
+                        iosDarkBg: '#000000',
+                        iosCardDark: '#1c1c1e',
+                        appleRed: '#ff2d55',
+                        appleGreen: '#34c759',
+                        appleBlue: '#007aff',
+                        appleOrange: '#ff9500'
+                    },
                     fontFamily: {
-                        sans: ['-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif']
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'PingFang SC', 'sans-serif']
                     }
                 }
             }
         };
     </script>
     <style>
-        /* 全局原生 App 交互手感优化 */
-        html, body {
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-            overscroll-behavior-y: none;
-        }
-        /* 隐藏滚动条但保留滚动功能 */
+        html, body { -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior-y: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        /* 刘海屏/灵动岛与底部安全区适配 */
         .pt-safe { padding-top: env(safe-area-inset-top); }
-        .pb-safe { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+        .pb-safe { padding-bottom: calc(5.8rem + env(safe-area-inset-bottom)); }
         .bottom-nav-safe { padding-bottom: env(safe-area-inset-bottom); }
-        /* 点击微动效 */
         .tap-active:active { transform: scale(0.96); transition: transform 0.1s ease; }
-        /* 环形进度条过渡 */
-        .ring-progress { transition: stroke-dashoffset 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
-        /* Tab 淡入 */
-        .tab-panel { animation: fadeSlideUp 0.18s ease-out; }
-        @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        .num-font { font-variant-numeric: tabular-nums; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'SF Pro Display', sans-serif; }
+        .apple-card { box-shadow: 0 2px 14px rgba(0, 0, 0, 0.035); }
+        .tab-panel { animation: fadeUp 0.16s ease-out; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-200 min-h-screen">
+<body class="bg-[#f2f2f7] text-[#1c1c1e] dark:bg-black dark:text-[#f2f2f7] antialiased transition-colors duration-200 min-h-screen">
 
-    <!-- 顶部导航栏（适配顶部安全区） -->
-    <header class="sticky top-0 z-30 pt-safe bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
-        <!-- 离线状态微提示 -->
-        <div id="offlineBanner" class="hidden bg-amber-500 text-white text-[11px] font-bold text-center py-1 px-3">
-            📡 离线模式 · 数据已本地保存
-        </div>
+    <!-- 顶部毛玻璃导航 -->
+    <header class="sticky top-0 z-30 pt-safe bg-[#f2f2f7]/85 dark:bg-black/85 backdrop-blur-xl border-b border-black/5 dark:border-white/10">
+        <div id="offlineBanner" class="hidden bg-[#ff9500] text-white text-[11px] font-semibold text-center py-1">📡 离线模式 · 数据已本地保存</div>
         <div class="max-w-lg mx-auto px-4 h-14 flex items-center justify-between gap-2">
-            <!-- 品牌标题 -->
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-900 to-slate-900 flex items-center justify-center shadow-sm shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 128 128" fill="none">
-                        <path d="M22 94h22V74h22V54h22V34h18" stroke="#34d399" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-                        <rect x="22" y="32" width="10" height="24" rx="3" fill="#fff"/>
-                        <rect x="54" y="32" width="10" height="24" rx="3" fill="#fff"/>
-                        <rect x="32" y="40" width="22" height="8" rx="2" fill="#e2e8f0"/>
-                    </svg>
-                </div>
-                <div class="truncate">
-                    <h1 class="text-sm font-extrabold tracking-tight leading-tight truncate">宿舍健身打卡</h1>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate" id="headerSubtitle">14楼爬楼 · 哑铃 · 饮食</p>
-                </div>
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg font-extrabold tracking-tight truncate" id="navTitle">摘要</span>
+                <span class="text-[11px] text-[#8e8e93] hidden sm:inline" id="navDateSub"></span>
             </div>
-
-            <!-- 右侧操作：日期切换 + 主题 + 设置 -->
-            <div class="flex items-center gap-1.5 shrink-0">
-                <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 text-xs font-semibold">
-                    <button onclick="shiftDate(-1)" aria-label="前一天" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 tap-active">‹</button>
-                    <button onclick="jumpToToday()" id="currentDateLabel" class="px-1.5 h-7 flex items-center justify-center rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 tap-active whitespace-nowrap">今天</button>
-                    <button onclick="shiftDate(1)" id="nextDateBtn" aria-label="后一天" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 tap-active disabled:opacity-30">›</button>
+            <div class="flex items-center gap-1.5">
+                <div class="flex items-center bg-white dark:bg-[#1c1c1e] rounded-full px-1 py-0.5 shadow-sm">
+                    <button onclick="shiftDate(-1)" class="w-7 h-7 rounded-full text-[#007aff] font-bold tap-active">‹</button>
+                    <button onclick="jumpToToday()" id="dateLabel" class="px-2 text-xs font-semibold tap-active">今天</button>
+                    <button onclick="shiftDate(1)" id="nextDateBtn" class="w-7 h-7 rounded-full text-[#007aff] font-bold tap-active disabled:opacity-30">›</button>
                 </div>
-                <button onclick="toggleTheme()" id="themeToggleBtn" aria-label="切换深浅色主题" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm hover:bg-slate-200 dark:hover:bg-slate-700 tap-active">🌙</button>
-                <button onclick="openSettingsModal()" aria-label="设置与数据" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm hover:bg-slate-200 dark:hover:bg-slate-700 tap-active">⚙️</button>
+                <button onclick="toggleTheme()" id="themeBtn" class="w-8 h-8 rounded-full bg-white dark:bg-[#1c1c1e] shadow-sm flex items-center justify-center text-sm tap-active">🌙</button>
+                <button onclick="openSettings()" class="w-8 h-8 rounded-full bg-white dark:bg-[#1c1c1e] shadow-sm flex items-center justify-center text-sm tap-active">⚙️</button>
             </div>
         </div>
     </header>
 
-    <!-- 主内容区域 -->
     <main class="max-w-lg mx-auto px-4 pt-4 pb-safe space-y-4">
 
-        <!-- ==================== TAB 1: 总览 ==================== -->
+        <!-- ==================== TAB 1: 摘要 ==================== -->
         <section id="tab-dashboard" class="tab-panel space-y-4">
-            <!-- 顶部 Hero 综合进度卡 -->
-            <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
-                <div class="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="absolute -left-8 -bottom-8 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none"></div>
-
-                <div class="relative flex items-center justify-between gap-4">
-                    <div class="space-y-2 flex-1 min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-bold">
-                                🔥 连续 <span id="dashStreak">0</span> 天
-                            </span>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 text-[11px] font-semibold">
-                                🏔️ 累计 <span id="dashTotalFloors">0</span> 层
-                            </span>
-                        </div>
-                        <h2 class="text-lg font-extrabold tracking-tight" id="dashHeadline">今天也要稳步推进</h2>
-                        <p class="text-xs text-slate-300 leading-relaxed" id="dashSubtext">完成爬楼、哑铃、饮水与饮食四项打卡，点亮今日满格状态。</p>
-                    </div>
-
-                    <!-- 环形进度条 -->
-                    <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
-                        <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-                            <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7"></circle>
-                            <circle id="dashRingCircle" class="ring-progress" cx="40" cy="40" r="33" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-dasharray="207.35" stroke-dashoffset="207.35"></circle>
-                        </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center">
-                            <span id="dashOverallPct" class="text-base font-extrabold leading-none">0%</span>
-                            <span class="text-[9px] text-slate-300 mt-0.5">今日完成</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 四项状态胶囊 -->
-                <div class="relative grid grid-cols-4 gap-1.5 mt-4 pt-3.5 border-t border-white/10 text-center">
-                    <div class="rounded-xl bg-white/5 py-1.5 px-1">
-                        <div class="text-[10px] text-slate-300">爬楼</div>
-                        <div id="dashPillStairs" class="text-xs font-bold mt-0.5">0/4趟</div>
-                    </div>
-                    <div class="rounded-xl bg-white/5 py-1.5 px-1">
-                        <div class="text-[10px] text-slate-300">哑铃</div>
-                        <div id="dashPillDumbbell" class="text-xs font-bold mt-0.5">0组</div>
-                    </div>
-                    <div class="rounded-xl bg-white/5 py-1.5 px-1">
-                        <div class="text-[10px] text-slate-300">饮水</div>
-                        <div id="dashPillWater" class="text-xs font-bold mt-0.5">0%</div>
-                    </div>
-                    <div class="rounded-xl bg-white/5 py-1.5 px-1">
-                        <div class="text-[10px] text-slate-300">饮食</div>
-                        <div id="dashPillDiet" class="text-xs font-bold mt-0.5">0/3餐</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 快捷 2x2 指标卡 -->
-            <div class="grid grid-cols-2 gap-3">
-                <button onclick="switchTab('stairs')" class="text-left bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 tap-active transition">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">🪜 14楼爬楼</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400" id="dashStairsKcal">0 kcal</span>
-                    </div>
-                    <div class="flex items-baseline gap-1">
-                        <span id="dashStairsTrips" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
-                        <span class="text-xs text-slate-400">/ <span id="dashStairsGoal">4</span> 趟</span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">共 <span id="dashStairsFloors">0</span> 层 · 点击打卡 →</p>
-                </button>
-
-                <button onclick="switchTab('dumbbell')" class="text-left bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 tap-active transition">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">🏋️ 哑铃力量</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400" id="dashDumbbellSplit">全身</span>
-                    </div>
-                    <div class="flex items-baseline gap-1">
-                        <span id="dashDumbbellSets" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
-                        <span class="text-xs text-slate-400">/ <span id="dashDumbbellTotalSets">0</span> 组</span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">容量 <span id="dashDumbbellVol">0</span> kg · 去训练 →</p>
-                </button>
-
-                <button onclick="switchTab('diet')" class="text-left bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-amber-300 dark:hover:border-amber-700 tap-active transition">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">🥗 饮食补剂</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400" id="dashVitaminBadge">维生未打卡</span>
-                    </div>
-                    <div class="flex items-baseline gap-1">
-                        <span id="dashMealsDone" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
-                        <span class="text-xs text-slate-400">/ 3 正餐</span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">高蛋白 <span id="dashProteinCount">0</span> 餐 · 去记录 →</p>
-                </button>
-
-                <button onclick="switchTab('diet')" class="text-left bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-sky-300 dark:hover:border-sky-700 tap-active transition">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">⚖️ 今日体重</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" id="dashWeightDelta">--</span>
-                    </div>
-                    <div class="flex items-baseline gap-1">
-                        <span id="dashWeightVal" class="text-2xl font-extrabold text-slate-900 dark:text-white">--</span>
-                        <span class="text-xs text-slate-400">kg</span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">在饮食页记录晨起体重</p>
-                </button>
-            </div>
-
-            <!-- 饮水快捷进度卡片 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg">💧</span>
-                        <span class="text-sm font-bold">今日饮水量</span>
-                    </div>
-                    <span class="text-sm font-bold text-sky-600 dark:text-sky-400"><span id="dashWaterVal">0</span> / <span id="dashWaterGoal">2250</span> ml</span>
-                </div>
-                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div id="dashWaterBar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button onclick="addWater(250)" class="py-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-xs font-bold hover:bg-sky-100 dark:hover:bg-sky-900/60 tap-active">+250 ml</button>
-                    <button onclick="addWater(500)" class="py-2 rounded-xl bg-sky-500 text-white text-xs font-bold hover:bg-sky-600 tap-active">+500 ml</button>
-                    <button onclick="addWater(-250)" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 tap-active">-250 ml</button>
-                </div>
-            </div>
-
-            <!-- 最近 7 天打卡趋势 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm font-bold">近 7 天打卡趋势</h3>
-                    <span class="text-[11px] text-slate-400">点击柱条切换日期</span>
-                </div>
-                <div id="weekTrendChart" class="grid grid-cols-7 gap-2 items-end h-28 pt-2"></div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 2: 14楼爬楼 ==================== -->
-        <section id="tab-stairs" class="tab-panel hidden space-y-4">
-            <!-- 爬楼核心统计与打卡卡片 -->
-            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">STAIR CLIMBING</span>
-                        <h2 class="text-lg font-extrabold mt-0.5"><span id="stairsPerTripTitle">14</span>楼爬楼打卡</h2>
-                    </div>
-                    <span id="stairsGoalBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">目标 4 趟</span>
-                </div>
-
-                <!-- 大字数显示 -->
-                <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4">
-                    <button onclick="adjustStairs(-1)" class="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xl font-bold text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 tap-active shadow-sm">−</button>
-                    <div class="text-center">
-                        <div class="flex items-baseline justify-center gap-1">
-                            <span id="stairsTripsCount" class="text-4xl font-black text-emerald-600 dark:text-emerald-400">0</span>
-                            <span class="text-sm font-bold text-slate-400">趟</span>
-                        </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">今日共爬 <strong id="stairsFloorsCount" class="text-slate-800 dark:text-slate-200">0</strong> 层</p>
-                    </div>
-                    <button onclick="adjustStairs(1)" class="w-12 h-12 rounded-2xl bg-emerald-500 text-white text-xl font-bold hover:bg-emerald-600 tap-active shadow-md shadow-emerald-500/25">+</button>
-                </div>
-
-                <!-- 进度条 -->
-                <div class="space-y-1.5">
-                    <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>目标完成度</span>
-                        <span id="stairsProgressPct" class="font-bold text-emerald-600 dark:text-emerald-400">0%</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div id="stairsProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <!-- 三项派生指标 -->
-                <div class="grid grid-cols-3 gap-2 pt-1 text-center">
-                    <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl py-2.5 px-2">
-                        <div class="text-[11px] text-slate-400">累计爬升</div>
-                        <div class="text-sm font-extrabold mt-0.5"><span id="stairsElevation">0</span> m</div>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl py-2.5 px-2">
-                        <div class="text-[11px] text-slate-400">估算消耗</div>
-                        <div class="text-sm font-extrabold mt-0.5"><span id="stairsCalories">0</span> kcal</div>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl py-2.5 px-2">
-                        <div class="text-[11px] text-slate-400">平均每趟</div>
-                        <div class="text-sm font-extrabold mt-0.5" id="stairsAvgPace">--</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 爬楼秒表计时器 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-bold">⏱️ 爬楼计时器</h3>
-                    <span class="text-[11px] text-slate-400">到顶点击「完成本趟」自动计次</span>
-                </div>
-                <div class="text-center py-2">
-                    <div id="stairTimerDisplay" class="text-4xl font-mono font-extrabold tracking-wider text-slate-900 dark:text-white">00:00</div>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button id="stairTimerToggleBtn" onclick="toggleStairTimer()" class="py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 tap-active">开始计时</button>
-                    <button onclick="recordStairLap()" class="py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 tap-active">✓ 完成本趟</button>
-                    <button onclick="resetStairTimer()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 tap-active">重置</button>
-                </div>
-            </div>
-
-            <!-- 今日爬楼明细 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-bold">今日爬楼记录</h3>
-                    <span id="stairsLogCount" class="text-xs text-slate-400">0 条记录</span>
-                </div>
-                <div id="stairsLogList" class="space-y-2"></div>
-            </div>
-
-            <!-- 护膝小贴士 -->
-            <div class="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 rounded-2xl p-3.5 text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
-                <strong>💡 护膝提示：</strong>爬楼梯燃脂效率高，但下楼冲击力约为体重 3–4 倍。建议<strong>爬上去、坐电梯下来</strong>，上楼时全脚掌踩实台阶、臀部发力、身体微微前倾。
-            </div>
-        </section>
-
-        <!-- ==================== TAB 3: 哑铃力量 ==================== -->
-        <section id="tab-dumbbell" class="tab-panel hidden space-y-4">
-            <!-- 分化计划切换 -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="splitSelector"></div>
-
-            <!-- 力量总览 + 休息倒计时条 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">今日完成进度</p>
-                        <p class="text-lg font-extrabold"><span id="dbDoneSets">0</span> / <span id="dbTotalSets">0</span> 组 · <span class="text-indigo-600 dark:text-indigo-400" id="dbTotalVol">0</span> kg</p>
-                    </div>
-                    <button onclick="toggleAddExerciseBox()" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 tap-active">+ 添加动作</button>
-                </div>
-
-                <!-- 组间休息倒计时 -->
-                <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-slate-600 dark:text-slate-300">⏳ 组间休息</span>
-                        <span id="restTimerDisplay" class="font-mono text-base font-extrabold text-indigo-600 dark:text-indigo-400">01:00</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="startRestTimer(30)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold tap-active">30s</button>
-                        <button onclick="startRestTimer(60)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold tap-active">60s</button>
-                        <button onclick="startRestTimer(90)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold tap-active">90s</button>
-                        <button onclick="stopRestTimer()" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 tap-active">停止</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 新增自定义动作表单（默认折叠） -->
-            <div id="addExerciseBox" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 border border-indigo-200 dark:border-indigo-900 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-bold text-indigo-600 dark:text-indigo-400">新增动作到当前计划</h3>
-                    <button onclick="toggleAddExerciseBox()" class="text-xs text-slate-400">取消</button>
-                </div>
-                <input id="newExName" type="text" placeholder="动作名称（如：哑铃保加利亚分腿蹲）" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <div class="grid grid-cols-3 gap-2">
-                    <div>
-                        <label class="text-[10px] text-slate-400 block mb-1">组数</label>
-                        <input id="newExSets" type="number" min="1" max="10" value="4" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-400 block mb-1">每组次数</label>
-                        <input id="newExReps" type="number" min="1" max="100" value="12" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-400 block mb-1">重量(kg)</label>
-                        <input id="newExWeight" type="number" min="0" step="0.5" value="10" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
-                    </div>
-                </div>
-                <button onclick="addCustomExercise()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 tap-active">保存动作</button>
-            </div>
-
-            <!-- 动作列表容器 -->
-            <div id="dumbbellList" class="space-y-3"></div>
-        </section>
-
-        <!-- ==================== TAB 4: 饮食与补剂 ==================== -->
-        <section id="tab-diet" class="tab-panel hidden space-y-4">
-            <!-- 饮水 & 快捷操作卡片 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-5 apple-card space-y-4">
                 <div class="flex items-center justify-between gap-3">
-                    <div class="flex-1">
-                        <p class="text-xs text-slate-500 dark:text-slate-400">💧 饮水（目标 <span id="dietWaterGoal">2250</span> ml）</p>
-                        <p class="text-xl font-extrabold text-sky-600 dark:text-sky-400 mt-0.5"><span id="dietWaterVal">0</span> ml</p>
+                    <div>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <span class="px-2.5 py-0.5 rounded-full bg-[#ff9500]/15 text-[#d97706] dark:text-[#ffb340] text-[11px] font-semibold">🔥 连续 <span id="dashStreak">0</span> 天</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-[#34c759]/15 text-[#248a3d] dark:text-[#30d158] text-[11px] font-semibold">达成 <span id="dashPctTag">0</span>%</span>
+                        </div>
+                        <h2 id="dashHeadline" class="text-xl font-extrabold tracking-tight">开启今日健康闭环</h2>
                     </div>
-                    <span id="dietWaterPct" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">0%</span>
+                    <div class="w-16 h-16 rounded-full border-4 border-[#34c759] bg-[#34c759]/10 flex flex-col items-center justify-center shrink-0">
+                        <span id="dashPct" class="text-sm font-extrabold num-font">0%</span>
+                        <span class="text-[9px] text-[#8e8e93]">综合</span>
+                    </div>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div id="dietWaterBar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+
+                <!-- 三条 Apple Fitness 进度条 -->
+                <div class="space-y-3">
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-[#ff2d55]">● 有氧消耗</span>
+                            <span class="num-font text-[#3a3a3c] dark:text-[#d1d1d6]" id="barCardioText">0 / 250 千卡</span>
+                        </div>
+                        <div class="h-2 bg-[#e5e5ea] dark:bg-[#2c2c2e] rounded-full overflow-hidden"><div id="barCardio" class="h-full bg-[#ff2d55] rounded-full transition-all" style="width:0%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-[#248a3d] dark:text-[#30d158]">● 力量训练</span>
+                            <span class="num-font text-[#3a3a3c] dark:text-[#d1d1d6]" id="barStrengthText">0 / 0 组</span>
+                        </div>
+                        <div class="h-2 bg-[#e5e5ea] dark:bg-[#2c2c2e] rounded-full overflow-hidden"><div id="barStrength" class="h-full bg-[#34c759] rounded-full transition-all" style="width:0%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-[#d97706] dark:text-[#ff9f0a]">● 饮食热量</span>
+                            <span class="num-font text-[#3a3a3c] dark:text-[#d1d1d6]" id="barDietText">0 / 1850 千卡</span>
+                        </div>
+                        <div class="h-2 bg-[#e5e5ea] dark:bg-[#2c2c2e] rounded-full overflow-hidden"><div id="barDiet" class="h-full bg-[#ff9500] rounded-full transition-all" style="width:0%"></div></div>
+                    </div>
                 </div>
+            </div>
+
+            <!-- 2x2 Apple Health 指标卡 -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="switchTab('cardio')" class="text-left bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card tap-active">
+                    <div class="flex justify-between items-center text-xs font-bold text-[#ff2d55]"><span>🔥 有氧消耗</span><span class="text-[#8e8e93]">›</span></div>
+                    <div class="mt-2 mb-1"><span id="hcCardio" class="text-2xl font-extrabold num-font">0</span> <span class="text-xs text-[#8e8e93]">千卡</span></div>
+                    <p id="hcCardioSub" class="text-[11px] text-[#8e8e93]">今日 0 次 · 0 分钟</p>
+                </button>
+                <button onclick="switchTab('strength')" class="text-left bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card tap-active">
+                    <div class="flex justify-between items-center text-xs font-bold text-[#248a3d] dark:text-[#30d158]"><span>🏋️ 力量计划</span><span class="text-[#8e8e93]">›</span></div>
+                    <div class="mt-2 mb-1"><span id="hcSets" class="text-2xl font-extrabold num-font">0</span> <span id="hcTotalSets" class="text-xs text-[#8e8e93]">/ 0 组</span></div>
+                    <p id="hcPlanName" class="text-[11px] text-[#8e8e93] truncate">宿舍哑铃全身</p>
+                </button>
+                <button onclick="switchTab('diet')" class="text-left bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card tap-active">
+                    <div class="flex justify-between items-center text-xs font-bold text-[#d97706] dark:text-[#ff9f0a]"><span>🥗 热量余量</span><span class="text-[#8e8e93]">›</span></div>
+                    <div class="mt-2 mb-1"><span id="hcRemain" class="text-2xl font-extrabold num-font">1850</span> <span class="text-xs text-[#8e8e93]">千卡</span></div>
+                    <p id="hcDietSub" class="text-[11px] text-[#8e8e93]">已吃 0 · 蛋白 0g</p>
+                </button>
+                <button onclick="switchTab('diet')" class="text-left bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card tap-active">
+                    <div class="flex justify-between items-center text-xs font-bold text-[#007aff]"><span>⚖️ 晨起体重</span><span id="hcWeightDelta" class="text-[10px] px-2 py-0.5 rounded-full bg-[#007aff]/10">未记录</span></div>
+                    <div class="mt-2 mb-1"><span id="hcWeight" class="text-2xl font-extrabold num-font">--</span> <span class="text-xs text-[#8e8e93]">kg</span></div>
+                    <p class="text-[11px] text-[#8e8e93]">点击记录体重</p>
+                </button>
+            </div>
+
+            <!-- 饮水卡 -->
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-bold text-[#007aff]">💧 今日饮水</span>
+                    <span class="text-sm font-bold num-font text-[#007aff]"><span id="dashWater">0</span> / <span id="dashWaterGoal">2250</span> ml</span>
+                </div>
+                <div class="h-2 bg-[#e5e5ea] dark:bg-[#2c2c2e] rounded-full overflow-hidden"><div id="dashWaterBar" class="h-full bg-[#007aff] rounded-full transition-all" style="width:0%"></div></div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="addWater(250)" class="py-2.5 rounded-2xl bg-[#007aff]/10 text-[#007aff] text-xs font-semibold tap-active">+250 ml</button>
+                    <button onclick="addWater(500)" class="py-2.5 rounded-2xl bg-[#007aff] text-white text-xs font-semibold tap-active">+500 ml</button>
+                    <button onclick="addWater(-250)" class="py-2.5 rounded-2xl bg-[#f2f2f7] dark:bg-[#2c2c2e] text-xs font-semibold tap-active">-250 ml</button>
+                </div>
+            </div>
+
+            <!-- 7 天趋势 -->
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-sm font-bold">近 7 天完成度</h3>
+                    <span class="text-[11px] text-[#8e8e93]">点击柱条切换日期</span>
+                </div>
+                <div id="weekTrend" class="grid grid-cols-7 gap-2 items-end h-28"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: 有氧 ==================== -->
+        <section id="tab-cardio" class="tab-panel hidden space-y-4">
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-5 apple-card space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-bold text-[#ff2d55]">🔥 今日有氧消耗</span>
+                    <button onclick="openCustomCardio()" class="px-3 py-1 rounded-full bg-[#ff2d55]/10 text-[#ff2d55] text-xs font-semibold tap-active">+ 自定义项目</button>
+                </div>
+                <div class="flex justify-between items-baseline">
+                    <div><span id="cTotalKcal" class="text-4xl font-extrabold num-font">0</span> <span class="text-xs text-[#8e8e93]">千卡</span></div>
+                    <span id="cSummarySub" class="text-xs text-[#8e8e93]">0 次 · 0 分钟</span>
+                </div>
+                <div class="h-2 bg-[#e5e5ea] dark:bg-[#2c2c2e] rounded-full overflow-hidden"><div id="cBar" class="h-full bg-[#ff2d55] rounded-full transition-all" style="width:0%"></div></div>
+            </div>
+
+            <div id="cardioTypeScroll" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <!-- 快捷打卡 -->
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-5 apple-card space-y-4">
+                <div class="flex items-center gap-3">
+                    <span id="cCurIcon" class="text-3xl">🪜</span>
+                    <div>
+                        <h3 id="cCurName" class="text-base font-bold">爬楼梯</h3>
+                        <p id="cCurSub" class="text-xs text-[#8e8e93]">14层/趟 · 预估 68 千卡</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between bg-[#f2f2f7] dark:bg-[#2c2c2e] rounded-2xl p-3">
+                    <button onclick="stepCardio(-1)" class="w-11 h-11 rounded-2xl bg-white dark:bg-[#3a3a3c] text-xl font-bold tap-active">−</button>
+                    <div class="text-center"><span id="cAmount" class="text-3xl font-extrabold num-font">4</span> <span id="cUnit" class="text-xs text-[#8e8e93]">趟</span></div>
+                    <button onclick="stepCardio(1)" class="w-11 h-11 rounded-2xl bg-[#ff2d55] text-white text-xl font-bold tap-active">+</button>
+                </div>
+                <div id="cPresets" class="grid grid-cols-4 gap-2"></div>
+                <button onclick="logQuickCardio()" id="cLogBtn" class="w-full py-3 rounded-2xl bg-[#ff2d55] text-white text-sm font-semibold tap-active">记录这次有氧</button>
+            </div>
+
+            <!-- 计时器 -->
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-5 apple-card space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-bold">⏱️ 实时计时</span>
+                    <span class="text-[11px] text-[#8e8e93]">完成自动换算热量</span>
+                </div>
+                <div id="cTimerDisplay" class="text-center text-4xl font-extrabold num-font py-2">00:00</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="cTimerBtn" onclick="toggleCardioTimer()" class="py-2.5 rounded-2xl bg-[#1c1c1e] dark:bg-white dark:text-black text-white text-xs font-semibold tap-active">开始</button>
+                    <button onclick="finishCardioTimer()" class="py-2.5 rounded-2xl bg-[#34c759] text-white text-xs font-semibold tap-active">✓ 完成记录</button>
+                    <button onclick="resetCardioTimer()" class="py-2.5 rounded-2xl bg-[#f2f2f7] dark:bg-[#2c2c2e] text-xs font-semibold tap-active">重置</button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card space-y-2.5">
+                <div class="flex justify-between items-center"><h3 class="text-sm font-bold">当日有氧记录</h3><span id="cLogCount" class="text-xs text-[#8e8e93]">0 条</span></div>
+                <div id="cLogList" class="space-y-2"></div>
+            </div>
+            <div id="cTipBox" class="rounded-2xl bg-[#ff2d55]/10 text-[#c81e45] dark:text-[#ff6482] p-3.5 text-xs leading-relaxed"></div>
+        </section>
+
+        <!-- ==================== TAB 3: 力量（仿训记） ==================== -->
+        <section id="tab-strength" class="tab-panel hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-[#8e8e93]">多人群预设 & 自由定制计划</span>
+                <button onclick="openNewPlanModal()" class="px-3 py-1.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-xs font-semibold tap-active">+ 新建计划</button>
+            </div>
+            <div id="planScroll" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 id="stPlanTitle" class="text-base font-bold">宿舍哑铃全身</h3>
+                        <p id="stPlanDesc" class="text-xs text-[#8e8e93]"></p>
+                    </div>
+                    <button onclick="openExLibrary()" class="px-3.5 py-1.5 rounded-full bg-[#34c759] text-white text-xs font-semibold shrink-0 tap-active">+ 选动作</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-[#f2f2f7] dark:bg-[#2c2c2e] rounded-2xl p-3">
+                        <div class="text-[11px] text-[#8e8e93]">完成组数</div>
+                        <div id="stSetsSummary" class="text-base font-extrabold num-font mt-0.5">0 / 0</div>
+                    </div>
+                    <div class="bg-[#f2f2f7] dark:bg-[#2c2c2e] rounded-2xl p-3">
+                        <div class="text-[11px] text-[#8e8e93]">总训练容量</div>
+                        <div id="stVolSummary" class="text-base font-extrabold num-font text-[#007aff] mt-0.5">0 kg</div>
+                    </div>
+                </div>
+                <div class="bg-[#f2f2f7] dark:bg-[#2c2c2e] rounded-2xl p-2.5 flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2"><span class="text-xs font-semibold">⏳ 组间休息</span><span id="restDisplay" class="text-sm font-extrabold num-font text-[#007aff]">01:00</span></div>
+                    <div class="flex gap-1.5">
+                        <button onclick="startRest(30)" class="px-2.5 py-1 rounded-xl bg-white dark:bg-[#3a3a3c] text-[11px] font-semibold tap-active">30s</button>
+                        <button onclick="startRest(60)" class="px-2.5 py-1 rounded-xl bg-white dark:bg-[#3a3a3c] text-[11px] font-semibold tap-active">60s</button>
+                        <button onclick="startRest(90)" class="px-2.5 py-1 rounded-xl bg-white dark:bg-[#3a3a3c] text-[11px] font-semibold tap-active">90s</button>
+                        <button onclick="stopRest()" class="px-2.5 py-1 rounded-xl bg-[#d1d1d6] dark:bg-[#48484a] text-[11px] font-semibold tap-active">停</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="strengthList" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== TAB 4: 饮食与热量 ==================== -->
+        <section id="tab-diet" class="tab-panel hidden space-y-4">
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-5 apple-card space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-bold text-[#d97706] dark:text-[#ff9f0a]">🔥 今日热量预算</span>
+                    <button onclick="onAiCamera()" class="px-3 py-1 rounded-full bg-[#1c1c1e] dark:bg-white dark:text-black text-white text-xs font-semibold tap-active">📷 拍照识热量</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-[#f2f2f7] dark:bg-[#2c2c2e] rounded-2xl py-3"><div class="text-[11px] text-[#8e8e93]">已摄入</div><div id="dTotalKcal" class="text-xl font-extrabold num-font mt-0.5">0</div></div>
+                    <div class="bg-[#34c759]/10 rounded-2xl py-3"><div class="text-[11px] text-[#8e8e93]">还可吃</div><div id="dRemainKcal" class="text-xl font-extrabold num-font text-[#248a3d] dark:text-[#30d158] mt-0.5">1850</div></div>
+                    <div class="bg-[#f2f2f7] dark:bg-[#2c2c2e] rounded-2xl py-3"><div class="text-[11px] text-[#8e8e93]">蛋白质</div><div id="dProtein" class="text-xl font-extrabold num-font text-[#007aff] mt-0.5">0g</div></div>
+                </div>
+                <div class="h-2 bg-[#e5e5ea] dark:bg-[#2c2c2e] rounded-full overflow-hidden"><div id="dCalBar" class="h-full bg-[#ff9500] rounded-full transition-all" style="width:0%"></div></div>
+                <p id="dBudgetSub" class="text-[11px] text-[#8e8e93]">基础预算 1850 + 运动奖励 0 千卡</p>
+            </div>
+
+            <div id="mealsList" class="space-y-3"></div>
+
+            <!-- 饮水 & 补剂 & 体重 -->
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-bold text-[#007aff]">💧 饮水（目标 <span id="dWaterGoal">2250</span> ml）</span>
+                    <span id="dWaterVal" class="text-sm font-bold num-font text-[#007aff]">0 ml</span>
+                </div>
+                <div class="h-2 bg-[#e5e5ea] dark:bg-[#2c2c2e] rounded-full overflow-hidden"><div id="dWaterBar" class="h-full bg-[#007aff] rounded-full transition-all" style="width:0%"></div></div>
                 <div class="grid grid-cols-4 gap-2">
-                    <button onclick="addWater(150)" class="py-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-xs font-bold tap-active">+150</button>
-                    <button onclick="addWater(250)" class="py-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-xs font-bold tap-active">+250</button>
-                    <button onclick="addWater(500)" class="py-2 rounded-xl bg-sky-500 text-white text-xs font-bold tap-active">+500</button>
-                    <button onclick="addWater(-250)" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold tap-active">-250</button>
+                    <button onclick="addWater(150)" class="py-2 rounded-xl bg-[#007aff]/10 text-[#007aff] text-xs font-semibold tap-active">+150</button>
+                    <button onclick="addWater(250)" class="py-2 rounded-xl bg-[#007aff]/10 text-[#007aff] text-xs font-semibold tap-active">+250</button>
+                    <button onclick="addWater(500)" class="py-2 rounded-xl bg-[#007aff] text-white text-xs font-semibold tap-active">+500</button>
+                    <button onclick="addWater(-250)" class="py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#2c2c2e] text-xs font-semibold tap-active">-250</button>
                 </div>
             </div>
 
-            <!-- 复合维生素与补剂 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                <h3 class="text-sm font-bold">💊 补剂与营养素打卡</h3>
-                <div id="supplementGrid" class="grid grid-cols-2 gap-2"></div>
-            </div>
-
-            <!-- 每日餐食打卡 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-bold">🍱 三餐与加餐记录</h3>
-                    <span class="text-[11px] text-slate-400">可勾选高蛋白 / 备注食谱</span>
+            <div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card space-y-4">
+                <div>
+                    <h3 class="text-sm font-bold mb-2.5">💊 补剂打卡</h3>
+                    <div id="supGrid" class="grid grid-cols-2 gap-2"></div>
                 </div>
-                <div id="mealsContainer" class="space-y-3"></div>
-            </div>
-
-            <!-- 体重记录 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-bold">⚖️ 晨起体重记录</h3>
-                    <span id="dietWeightHint" class="text-[11px] text-slate-400">用于趋势追踪与热量估算</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <input id="weightInput" type="number" step="0.1" min="30" max="200" placeholder="输入体重，例如 68.5" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <button onclick="saveWeight()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 tap-active">保存</button>
+                <div>
+                    <h3 class="text-sm font-bold mb-2">⚖️ 晨起体重 (kg)</h3>
+                    <div class="flex gap-2">
+                        <input id="weightInput" type="number" step="0.1" placeholder="例如 68.5" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-[#f2f2f7] dark:bg-[#2c2c2e] text-sm font-semibold focus:outline-none">
+                        <button onclick="saveWeight()" class="px-5 py-2.5 rounded-2xl bg-[#34c759] text-white text-xs font-semibold tap-active">保存</button>
+                    </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- 底部导航栏（原生 TabBar 风格） -->
-    <nav class="fixed bottom-0 inset-x-0 z-30 bottom-nav-safe bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800/80">
+    <!-- 底部 iOS 毛玻璃 TabBar -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bottom-nav-safe bg-white/85 dark:bg-[#1c1c1e]/85 backdrop-blur-xl border-t border-black/5 dark:border-white/10">
         <div class="max-w-lg mx-auto grid grid-cols-4 h-16 px-2">
-            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-emerald-600 dark:text-emerald-400 tap-active">
-                <span class="text-lg leading-none">📊</span>
-                <span class="text-[11px] font-bold">总览</span>
-            </button>
-            <button onclick="switchTab('stairs')" data-tab="stairs" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 tap-active">
-                <span class="text-lg leading-none">🪜</span>
-                <span class="text-[11px] font-bold">爬楼</span>
-            </button>
-            <button onclick="switchTab('dumbbell')" data-tab="dumbbell" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 tap-active">
-                <span class="text-lg leading-none">🏋️</span>
-                <span class="text-[11px] font-bold">哑铃</span>
-            </button>
-            <button onclick="switchTab('diet')" data-tab="diet" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 tap-active">
-                <span class="text-lg leading-none">🥗</span>
-                <span class="text-[11px] font-bold">饮食</span>
-            </button>
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[#007aff] tap-active"><span class="text-lg">📊</span><span class="text-[11px] font-semibold">摘要</span></button>
+            <button onclick="switchTab('cardio')" data-tab="cardio" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[#8e8e93] tap-active"><span class="text-lg">🔥</span><span class="text-[11px] font-semibold">有氧</span></button>
+            <button onclick="switchTab('strength')" data-tab="strength" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[#8e8e93] tap-active"><span class="text-lg">🏋️</span><span class="text-[11px] font-semibold">力量</span></button>
+            <button onclick="switchTab('diet')" data-tab="diet" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[#8e8e93] tap-active"><span class="text-lg">🥗</span><span class="text-[11px] font-semibold">饮食</span></button>
         </div>
     </nav>
 
-    <!-- 设置与数据管理弹窗 Modal -->
-    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" onclick="if(event.target===this) closeSettingsModal()">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-sm max-h-[85vh] overflow-y-auto no-scrollbar rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold">设置与数据管理</h3>
-                <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
-            </div>
-
-            <!-- 个人目标设置 -->
-            <div class="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-3.5 space-y-3">
-                <h4 class="text-xs font-bold text-slate-700 dark:text-slate-200">🎯 每日目标参数</h4>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="text-[10px] text-slate-500 dark:text-slate-400 block mb-1">单趟楼层数</label>
-                        <input id="settingFloorsPerTrip" type="number" min="1" max="100" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-500 dark:text-slate-400 block mb-1">每日爬楼目标(趟)</label>
-                        <input id="settingStairsGoal" type="number" min="1" max="50" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-500 dark:text-slate-400 block mb-1">每日饮水目标(ml)</label>
-                        <input id="settingWaterGoal" type="number" min="500" max="6000" step="50" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-500 dark:text-slate-400 block mb-1">参考体重(kg)</label>
-                        <input id="settingDefaultWeight" type="number" min="35" max="180" step="0.5" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                    </div>
-                </div>
-                <button onclick="saveGoalSettings()" class="w-full py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 tap-active">保存目标设置</button>
-            </div>
-
-            <!-- 添加到桌面 & 离线缓存模块 -->
-            <div class="bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 rounded-2xl p-3.5 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <h4 class="text-xs font-bold text-indigo-900 dark:text-indigo-200">📱 添加到桌面 & 离线缓存</h4>
-                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">PWA</span>
-                </div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 leading-relaxed">
-                    <p>• <strong>iOS Safari：</strong>点底部「分享」图标 → 选择「添加到主屏幕」。</p>
-                    <p>• <strong>Android Chrome：</strong>点右上角「⋮」→ 选择「安装应用 / 添加到主屏幕」。</p>
-                    <p>• 本站已内置 <code class="px-1 rounded bg-indigo-100/80 dark:bg-indigo-900/50">sw.js</code>，访问一次后即可断网秒开。</p>
-                </div>
-                <div class="flex flex-col gap-2 pt-1">
-                    <button id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 tap-active transition">
-                        一键安装到手机桌面
-                    </button>
-                </div>
-            </div>
-
-            <!-- 本地数据备份与恢复 -->
-            <div class="space-y-2">
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    所有打卡记录均自动保存在当前浏览器的本地存储中。你可以通过 JSON 文件导出备份或在其他设备恢复。
-                </p>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="exportData()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 tap-active">📤 导出备份 JSON</button>
-                    <label class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 tap-active text-center cursor-pointer">
-                        📥 导入恢复 JSON
-                        <input type="file" accept=".json,application/json" onchange="importData(event)" class="hidden">
-                    </label>
-                </div>
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button onclick="resetSelectedDay()" class="py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/60 text-xs font-bold tap-active">重置当前日期</button>
-                    <button onclick="clearAllData()" class="py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-900/60 text-xs font-bold tap-active">清空全部数据</button>
-                </div>
-            </div>
-        </div>
+    <!-- 通用底部抽屉弹窗容器 -->
+    <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs" onclick="if(event.target===this) closeModal()">
+        <div id="modalBody" class="bg-[#f2f2f7] dark:bg-[#1c1c1e] w-full max-w-lg max-h-[84vh] overflow-y-auto no-scrollbar rounded-t-3xl sm:rounded-3xl p-5 space-y-4"></div>
     </div>
 
-    <!-- Toast 提示条 -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
-        <div id="toastText" class="px-4 py-2 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-bold shadow-lg whitespace-nowrap"></div>
+        <div id="toastText" class="px-4 py-2 rounded-full bg-[#1c1c1e]/90 dark:bg-white/95 text-white dark:text-black text-xs font-semibold shadow-lg whitespace-nowrap"></div>
     </div>
 
     <script>
-        // ==================== 默认模板与常量 ====================
-        const STORAGE_KEY = 'dorm_fitness_tracker_v2';
+        const STORAGE_KEY = 'dorm_fitness_tracker_v3';
 
-        const DEFAULT_SPLITS = {
-            fullbody: {
-                name: '全身综合',
-                exercises: [
-                    { id: 'fb1', name: '哑铃高脚杯深蹲', muscle: '下肢', sets: 4, reps: 12, weight: 12 },
-                    { id: 'fb2', name: '哑铃地板推举', muscle: '胸部', sets: 4, reps: 12, weight: 10 },
-                    { id: 'fb3', name: '单臂哑铃划船', muscle: '背部', sets: 4, reps: 12, weight: 12 },
-                    { id: 'fb4', name: '哑铃坐姿推举', muscle: '肩部', sets: 3, reps: 12, weight: 8 },
-                    { id: 'fb5', name: '哑铃锤式弯举', muscle: '手臂', sets: 3, reps: 12, weight: 8 }
-                ]
-            },
-            push: {
-                name: '上肢推',
-                exercises: [
-                    { id: 'ps1', name: '哑铃地板推举', muscle: '胸大肌', sets: 4, reps: 12, weight: 12 },
-                    { id: 'ps2', name: '哑铃上斜飞鸟 / 夹胸', muscle: '胸肌', sets: 3, reps: 15, weight: 8 },
-                    { id: 'ps3', name: '哑铃坐姿肩推', muscle: '三角肌', sets: 4, reps: 12, weight: 10 },
-                    { id: 'ps4', name: '哑铃侧平举', muscle: '肩中束', sets: 4, reps: 15, weight: 5 },
-                    { id: 'ps5', name: '哑铃颈后臂屈伸', muscle: '肱三头肌', sets: 3, reps: 12, weight: 8 }
-                ]
-            },
-            pull: {
-                name: '上肢拉',
-                exercises: [
-                    { id: 'pl1', name: '俯身双臂哑铃划船', muscle: '背阔肌', sets: 4, reps: 12, weight: 12 },
-                    { id: 'pl2', name: '单臂支撑哑铃划船', muscle: '中背', sets: 4, reps: 12, weight: 14 },
-                    { id: 'pl3', name: '哑铃俯身飞鸟', muscle: '肩后束', sets: 3, reps: 15, weight: 5 },
-                    { id: 'pl4', name: '哑铃交替弯举', muscle: '肱二头肌', sets: 4, reps: 12, weight: 8 },
-                    { id: 'pl5', name: '哑铃耸肩', muscle: '斜方肌', sets: 3, reps: 15, weight: 14 }
-                ]
-            },
-            legs: {
-                name: '下肢核心',
-                exercises: [
-                    { id: 'lg1', name: '哑铃高脚杯深蹲', muscle: '股四头', sets: 4, reps: 12, weight: 14 },
-                    { id: 'lg2', name: '哑铃罗马尼亚硬拉', muscle: '腘绳肌/臀', sets: 4, reps: 12, weight: 14 },
-                    { id: 'lg3', name: '哑铃箭步蹲', muscle: '臀腿', sets: 3, reps: 10, weight: 10 },
-                    { id: 'lg4', name: '哑铃负重提踵', muscle: '小腿', sets: 3, reps: 20, weight: 12 },
-                    { id: 'lg5', name: '负重卷腹 / 平板支撑', muscle: '核心', sets: 3, reps: 20, weight: 5 }
-                ]
-            }
-        };
+        const DEFAULT_CARDIO_TYPES = [
+            { id: 'stairs', name: '爬楼梯', icon: '🪜', unit: '趟', defaultUnitLabel: '14层/趟', kcalPerUnit: 17, kcalPerMin: 9.5, tip: '建议上楼爬楼梯、下楼坐电梯保护膝盖' },
+            { id: 'run', name: '慢跑 / 跑步', icon: '🏃', unit: '分钟', defaultUnitLabel: '约6:30配速', kcalPerUnit: 9.2, kcalPerMin: 9.2, tip: '保持能完整说话的舒适有氧心率区间' },
+            { id: 'rope', name: '跳绳', icon: '🪢', unit: '分钟', defaultUnitLabel: '中速间歇', kcalPerUnit: 11.5, kcalPerMin: 11.5, tip: '前脚掌轻落地，微屈膝缓冲' },
+            { id: 'bike', name: '骑行 / 单车', icon: '🚴', unit: '分钟', defaultUnitLabel: '中等阻力', kcalPerUnit: 7.8, kcalPerMin: 7.8, tip: '对膝盖友好，适合大体重或恢复日' },
+            { id: 'walk', name: '快走 / 爬坡走', icon: '🚶', unit: '分钟', defaultUnitLabel: '步频110+', kcalPerUnit: 4.8, kcalPerMin: 4.8, tip: '饭后 30 分钟快走，稳血糖又轻松' },
+            { id: 'swim', name: '游泳', icon: '🏊', unit: '分钟', defaultUnitLabel: '蛙泳/自由泳', kcalPerUnit: 8.8, kcalPerMin: 8.8, tip: '全身关节零冲击，心肺与塑形兼顾' },
+            { id: 'hiit', name: '室内 HIIT', icon: '🔥', unit: '分钟', defaultUnitLabel: '高强度间歇', kcalPerUnit: 10.5, kcalPerMin: 10.5, tip: '宿舍/卧室就能做，注意铺瑜伽垫降噪' }
+        ];
+
+        const EXERCISE_LIBRARY = [
+            { id: 'lib_ch1', name: '哑铃平板卧推', muscle: '胸', equip: '哑铃', defaultSets: 4, defaultReps: 10, defaultWeight: 12 },
+            { id: 'lib_ch2', name: '哑铃上斜卧推', muscle: '胸', equip: '哑铃', defaultSets: 4, defaultReps: 10, defaultWeight: 10 },
+            { id: 'lib_ch3', name: '哑铃地板推举', muscle: '胸', equip: '哑铃', defaultSets: 4, defaultReps: 12, defaultWeight: 10 },
+            { id: 'lib_ch4', name: '标准俯卧撑', muscle: '胸', equip: '自重', defaultSets: 4, defaultReps: 15, defaultWeight: 0 },
+            { id: 'lib_ch5', name: '蝴蝶机夹胸', muscle: '胸', equip: '器械', defaultSets: 3, defaultReps: 15, defaultWeight: 25 },
+            { id: 'lib_ch6', name: '杠铃平板卧推', muscle: '胸', equip: '杠铃', defaultSets: 4, defaultReps: 8, defaultWeight: 40 },
+            { id: 'lib_bk1', name: '单臂哑铃划船', muscle: '背', equip: '哑铃', defaultSets: 4, defaultReps: 12, defaultWeight: 12 },
+            { id: 'lib_bk2', name: '俯身双臂哑铃划船', muscle: '背', equip: '哑铃', defaultSets: 4, defaultReps: 12, defaultWeight: 10 },
+            { id: 'lib_bk3', name: '高位下拉', muscle: '背', equip: '器械', defaultSets: 4, defaultReps: 12, defaultWeight: 35 },
+            { id: 'lib_bk4', name: '坐姿器械划船', muscle: '背', equip: '器械', defaultSets: 4, defaultReps: 12, defaultWeight: 35 },
+            { id: 'lib_bk5', name: '引体向上', muscle: '背', equip: '自重', defaultSets: 4, defaultReps: 8, defaultWeight: 0 },
+            { id: 'lib_sh1', name: '哑铃坐姿推举', muscle: '肩', equip: '哑铃', defaultSets: 4, defaultReps: 10, defaultWeight: 10 },
+            { id: 'lib_sh2', name: '哑铃侧平举', muscle: '肩', equip: '哑铃', defaultSets: 4, defaultReps: 15, defaultWeight: 5 },
+            { id: 'lib_sh3', name: '哑铃俯身飞鸟', muscle: '肩', equip: '哑铃', defaultSets: 3, defaultReps: 15, defaultWeight: 5 },
+            { id: 'lib_sh4', name: '绳索面拉', muscle: '肩', equip: '绳索', defaultSets: 3, defaultReps: 15, defaultWeight: 15 },
+            { id: 'lib_lg1', name: '哑铃高脚杯深蹲', muscle: '腿臀', equip: '哑铃', defaultSets: 4, defaultReps: 12, defaultWeight: 14 },
+            { id: 'lib_lg2', name: '哑铃罗马尼亚硬拉', muscle: '腿臀', equip: '哑铃', defaultSets: 4, defaultReps: 12, defaultWeight: 14 },
+            { id: 'lib_lg3', name: '保加利亚分腿蹲', muscle: '腿臀', equip: '哑铃', defaultSets: 3, defaultReps: 10, defaultWeight: 10 },
+            { id: 'lib_lg4', name: '杠铃深蹲', muscle: '腿臀', equip: '杠铃', defaultSets: 4, defaultReps: 8, defaultWeight: 50 },
+            { id: 'lib_lg5', name: '倒蹬腿举', muscle: '腿臀', equip: '器械', defaultSets: 4, defaultReps: 12, defaultWeight: 80 },
+            { id: 'lib_ar1', name: '哑铃交替弯举', muscle: '手臂', equip: '哑铃', defaultSets: 4, defaultReps: 12, defaultWeight: 8 },
+            { id: 'lib_ar2', name: '哑铃锤式弯举', muscle: '手臂', equip: '哑铃', defaultSets: 3, defaultReps: 12, defaultWeight: 8 },
+            { id: 'lib_ar3', name: '哑铃颈后臂屈伸', muscle: '手臂', equip: '哑铃', defaultSets: 3, defaultReps: 12, defaultWeight: 8 },
+            { id: 'lib_ar4', name: '绳索下压（三头）', muscle: '手臂', equip: '绳索', defaultSets: 4, defaultReps: 12, defaultWeight: 18 },
+            { id: 'lib_cr1', name: '平板支撑（秒）', muscle: '核心', equip: '自重', defaultSets: 3, defaultReps: 60, defaultWeight: 0 },
+            { id: 'lib_cr2', name: '卷腹 / 负重卷腹', muscle: '核心', equip: '自重', defaultSets: 3, defaultReps: 20, defaultWeight: 0 },
+            { id: 'lib_cr3', name: '悬垂举腿 / 仰卧举腿', muscle: '核心', equip: '自重', defaultSets: 3, defaultReps: 15, defaultWeight: 0 }
+        ];
+
+        const MUSCLE_GROUPS = ['全部', '胸', '背', '肩', '腿臀', '手臂', '核心'];
+
+        const DEFAULT_PLANS = [
+            { id: 'plan_dorm', name: '宿舍哑铃全身', tag: '学生/居家', desc: '只需一对哑铃，40 分钟高效练遍全身', exercises: [
+                { id: 'ex_d1', name: '哑铃高脚杯深蹲', muscle: '腿臀', equip: '哑铃', sets: 4, reps: 12, weight: 12 },
+                { id: 'ex_d2', name: '哑铃地板推举', muscle: '胸', equip: '哑铃', sets: 4, reps: 12, weight: 10 },
+                { id: 'ex_d3', name: '单臂哑铃划船', muscle: '背', equip: '哑铃', sets: 4, reps: 12, weight: 12 },
+                { id: 'ex_d4', name: '哑铃坐姿推举', muscle: '肩', equip: '哑铃', sets: 3, reps: 12, weight: 8 },
+                { id: 'ex_d5', name: '哑铃锤式弯举', muscle: '手臂', equip: '哑铃', sets: 3, reps: 12, weight: 8 }
+            ]},
+            { id: 'plan_push', name: '三分化 · 推日', tag: '新手进阶', desc: '胸大肌 + 三角肌前中束 + 肱三头肌', exercises: [
+                { id: 'ex_p1', name: '哑铃平板卧推', muscle: '胸', equip: '哑铃', sets: 4, reps: 10, weight: 12 },
+                { id: 'ex_p2', name: '哑铃上斜卧推', muscle: '胸', equip: '哑铃', sets: 4, reps: 10, weight: 10 },
+                { id: 'ex_p3', name: '哑铃坐姿推举', muscle: '肩', equip: '哑铃', sets: 4, reps: 12, weight: 10 },
+                { id: 'ex_p4', name: '哑铃侧平举', muscle: '肩', equip: '哑铃', sets: 4, reps: 15, weight: 5 },
+                { id: 'ex_p5', name: '哑铃颈后臂屈伸', muscle: '手臂', equip: '哑铃', sets: 3, reps: 12, weight: 8 }
+            ]},
+            { id: 'plan_pull', name: '三分化 · 拉日', tag: '新手进阶', desc: '背阔肌 + 上背 + 肩后束 + 肱二头肌', exercises: [
+                { id: 'ex_l1', name: '高位下拉', muscle: '背', equip: '器械', sets: 4, reps: 12, weight: 35 },
+                { id: 'ex_l2', name: '单臂哑铃划船', muscle: '背', equip: '哑铃', sets: 4, reps: 12, weight: 14 },
+                { id: 'ex_l3', name: '哑铃俯身飞鸟', muscle: '肩', equip: '哑铃', sets: 3, reps: 15, weight: 5 },
+                { id: 'ex_l4', name: '哑铃交替弯举', muscle: '手臂', equip: '哑铃', sets: 4, reps: 12, weight: 8 }
+            ]},
+            { id: 'plan_legs', name: '三分化 · 腿核心', tag: '新手进阶', desc: '股四头 + 臀腿后链 + 核心稳定', exercises: [
+                { id: 'ex_g1', name: '哑铃高脚杯深蹲', muscle: '腿臀', equip: '哑铃', sets: 4, reps: 12, weight: 14 },
+                { id: 'ex_g2', name: '哑铃罗马尼亚硬拉', muscle: '腿臀', equip: '哑铃', sets: 4, reps: 12, weight: 14 },
+                { id: 'ex_g3', name: '保加利亚分腿蹲', muscle: '腿臀', equip: '哑铃', sets: 3, reps: 10, weight: 10 },
+                { id: 'ex_g4', name: '平板支撑（秒）', muscle: '核心', equip: '自重', sets: 3, reps: 60, weight: 0 }
+            ]},
+            { id: 'plan_fatloss', name: '减脂自重塑形', tag: '零器械', desc: '无器械也能做，提升心率与基础代谢', exercises: [
+                { id: 'ex_f1', name: '标准俯卧撑', muscle: '胸', equip: '自重', sets: 4, reps: 15, weight: 0 },
+                { id: 'ex_f2', name: '卷腹 / 负重卷腹', muscle: '核心', equip: '自重', sets: 3, reps: 20, weight: 0 },
+                { id: 'ex_f3', name: '平板支撑（秒）', muscle: '核心', equip: '自重', sets: 3, reps: 60, weight: 0 }
+            ]}
+        ];
+
+        const FOOD_CATEGORIES = ['主食', '蛋白质', '蔬果', '食堂/轻食', '饮品零食'];
+        const FOOD_LIBRARY = [
+            { id: 'fd_s1', name: '白米饭', spec: '1小碗(150g)', cat: '主食', kcal: 174, protein: 4 },
+            { id: 'fd_s2', name: '杂粮饭', spec: '1小碗(150g)', cat: '主食', kcal: 160, protein: 5 },
+            { id: 'fd_s3', name: '全麦面包', spec: '2片(80g)', cat: '主食', kcal: 190, protein: 8 },
+            { id: 'fd_s4', name: '甜玉米', spec: '1根(200g)', cat: '主食', kcal: 115, protein: 4 },
+            { id: 'fd_s5', name: '烤红薯/紫薯', spec: '1个(200g)', cat: '主食', kcal: 172, protein: 3 },
+            { id: 'fd_s6', name: '即食燕麦片', spec: '40g干重', cat: '主食', kcal: 150, protein: 5 },
+            { id: 'fd_p1', name: '水煮鸡蛋', spec: '1个', cat: '蛋白质', kcal: 75, protein: 6 },
+            { id: 'fd_p2', name: '即食鸡胸肉', spec: '1袋(100g)', cat: '蛋白质', kcal: 130, protein: 24 },
+            { id: 'fd_p3', name: '去皮鸡腿肉', spec: '1只(150g)', cat: '蛋白质', kcal: 210, protein: 24 },
+            { id: 'fd_p4', name: '卤牛肉/瘦牛排', spec: '150g', cat: '蛋白质', kcal: 220, protein: 32 },
+            { id: 'fd_p5', name: '水煮虾仁', spec: '150g', cat: '蛋白质', kcal: 135, protein: 28 },
+            { id: 'fd_p6', name: '巴沙鱼片', spec: '150g', cat: '蛋白质', kcal: 140, protein: 26 },
+            { id: 'fd_p7', name: '乳清蛋白粉', spec: '1勺(30g)', cat: '蛋白质', kcal: 120, protein: 24 },
+            { id: 'fd_p8', name: '纯牛奶', spec: '1盒(250ml)', cat: '蛋白质', kcal: 150, protein: 8 },
+            { id: 'fd_p9', name: '无糖酸奶', spec: '1杯(150g)', cat: '蛋白质', kcal: 95, protein: 6 },
+            { id: 'fd_v1', name: '清炒时蔬', spec: '1份食堂量', cat: '蔬果', kcal: 95, protein: 2 },
+            { id: 'fd_v2', name: '白灼西兰花', spec: '1份(200g)', cat: '蔬果', kcal: 68, protein: 5 },
+            { id: 'fd_v3', name: '油醋汁沙拉', spec: '1碗', cat: '蔬果', kcal: 75, protein: 2 },
+            { id: 'fd_v4', name: '香蕉', spec: '1根', cat: '蔬果', kcal: 95, protein: 1 },
+            { id: 'fd_v5', name: '苹果', spec: '1个', cat: '蔬果', kcal: 85, protein: 0 },
+            { id: 'fd_c1', name: '轻食鸡肉能量碗', spec: '1份', cat: '食堂/轻食', kcal: 420, protein: 32 },
+            { id: 'fd_c2', name: '食堂两荤一素', spec: '1份(含饭)', cat: '食堂/轻食', kcal: 680, protein: 30 },
+            { id: 'fd_c3', name: '麻辣烫(清汤多菜)', spec: '1碗', cat: '食堂/轻食', kcal: 460, protein: 25 },
+            { id: 'fd_c4', name: '全麦鸡胸三明治', spec: '1份', cat: '食堂/轻食', kcal: 340, protein: 22 },
+            { id: 'fd_k1', name: '冰美式/黑咖啡', spec: '1杯', cat: '饮品零食', kcal: 5, protein: 0 },
+            { id: 'fd_k2', name: '无糖拿铁', spec: '1中杯', cat: '饮品零食', kcal: 130, protein: 7 },
+            { id: 'fd_k3', name: '三分糖奶茶', spec: '1中杯', cat: '饮品零食', kcal: 290, protein: 3 },
+            { id: 'fd_k4', name: '每日坚果', spec: '1小包(25g)', cat: '饮品零食', kcal: 150, protein: 4 }
+        ];
 
         const SUPPLEMENTS = [
             { key: 'multivitamin', label: '复合维生素', icon: '💊' },
-            { key: 'protein', label: '蛋白粉 / 奶昔', icon: '🥤' },
+            { key: 'protein', label: '蛋白粉', icon: '🥤' },
             { key: 'creatine', label: '肌酸', icon: '⚡' },
             { key: 'fishoil', label: '鱼油 / 维D', icon: '🐟' }
         ];
-
         const MEAL_META = [
-            { key: 'breakfast', label: '早餐', icon: '🌅', placeholder: '例如：2个鸡蛋 + 全麦面包 + 牛奶' },
-            { key: 'lunch', label: '午餐', icon: '☀️', placeholder: '例如：食堂鸡腿去皮 + 青菜 + 一碗米饭' },
-            { key: 'dinner', label: '晚餐', icon: '🌙', placeholder: '例如：牛肉/鱼肉 + 蔬菜 + 适量杂粮' },
-            { key: 'snack', label: '加餐 / 练后', icon: '🍌', placeholder: '例如：香蕉 + 乳清蛋白 / 无糖酸奶' }
+            { key: 'breakfast', label: '早餐', icon: '🌅' },
+            { key: 'lunch', label: '午餐', icon: '☀️' },
+            { key: 'dinner', label: '晚餐', icon: '🌙' },
+            { key: 'snack', label: '加餐', icon: '🍌' }
         ];
 
-        // ==================== 日期工具 ====================
-        function formatDateKey(date) {
-            const y = date.getFullYear();
-            const m = String(date.getMonth() + 1).padStart(2, '0');
-            const d = String(date.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
+        const pad2 = n => String(n).padStart(2, '0');
+        const fmtDate = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+        const parseDate = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+        const todayKey = () => fmtDate(new Date());
+        const fmtDur = s => `${pad2(Math.floor(s/60))}:${pad2(s%60)}`;
+        const fmtClock = () => { const d = new Date(); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 
-        function parseDateKey(key) {
-            const [y, m, d] = key.split('-').map(Number);
-            return new Date(y, m - 1, d);
-        }
-
-        function getTodayKey() {
-            return formatDateKey(new Date());
-        }
-
-        function formatClockTime(date = new Date()) {
-            return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-        }
-
-        function formatDuration(sec) {
-            const m = Math.floor(sec / 60);
-            const s = sec % 60;
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        }
-
-        // ==================== 状态管理 ====================
-        function createDefaultState() {
+        function defaultState() {
             return {
-                settings: {
-                    theme: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
-                    floorsPerTrip: 14,
-                    stairsGoal: 4,
-                    waterGoal: 2250,
-                    defaultWeight: 70
-                },
-                splits: JSON.parse(JSON.stringify(DEFAULT_SPLITS)),
-                activeSplit: 'fullbody',
+                settings: { theme: 'light', cardioKcalGoal: 250, calorieGoal: 1850, waterGoal: 2250, defaultWeight: 70 },
+                cardioTypes: JSON.parse(JSON.stringify(DEFAULT_CARDIO_TYPES)),
+                plans: JSON.parse(JSON.stringify(DEFAULT_PLANS)),
+                activePlanId: 'plan_dorm',
                 logs: {}
             };
         }
-
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return createDefaultState();
-                const parsed = JSON.parse(raw);
-                const def = createDefaultState();
+                if (!raw) return defaultState();
+                const p = JSON.parse(raw), d = defaultState();
                 return {
-                    settings: { ...def.settings, ...(parsed.settings || {}) },
-                    splits: parsed.splits && Object.keys(parsed.splits).length ? parsed.splits : def.splits,
-                    activeSplit: parsed.activeSplit || 'fullbody',
-                    logs: parsed.logs || {}
+                    settings: { ...d.settings, ...(p.settings || {}) },
+                    cardioTypes: Array.isArray(p.cardioTypes) && p.cardioTypes.length ? p.cardioTypes : d.cardioTypes,
+                    plans: Array.isArray(p.plans) && p.plans.length ? p.plans : d.plans,
+                    activePlanId: p.activePlanId || d.activePlanId,
+                    logs: p.logs || {}
                 };
-            } catch (e) {
-                console.warn('读取本地数据失败，使用默认状态:', e);
-                return createDefaultState();
-            }
+            } catch { return defaultState(); }
         }
-
         let appState = loadState();
-        let selectedDateKey = getTodayKey();
+        let selectedDate = todayKey();
         let activeTab = 'dashboard';
+        let selectedCardioId = 'stairs';
+        let cardioAmount = 4;
+        let selectedMuscle = '全部';
+        let libQuery = '';
+        let pickingMeal = 'lunch';
+        let selectedFoodCat = '主食';
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                console.error('保存本地数据失败:', e);
-            }
-        }
+        const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
 
-        function ensureDayLog(dateKey) {
-            if (!appState.logs[dateKey]) {
-                appState.logs[dateKey] = {
-                    stairs: { trips: 0, records: [] },
-                    dumbbell: { split: appState.activeSplit, completed: {} },
-                    diet: {
-                        water: 0,
-                        supplements: { multivitamin: false, protein: false, creatine: false, fishoil: false },
-                        meals: {
-                            breakfast: { done: false, highProtein: false, note: '' },
-                            lunch: { done: false, highProtein: false, note: '' },
-                            dinner: { done: false, highProtein: false, note: '' },
-                            snack: { done: false, highProtein: false, note: '' }
-                        },
-                        weight: null
-                    }
+        function getLog(k = selectedDate) {
+            if (!appState.logs[k]) {
+                appState.logs[k] = {
+                    cardio: { records: [] },
+                    strength: { planId: appState.activePlanId, completed: {} },
+                    diet: { water: 0, supplements: {}, meals: { breakfast: { items: [] }, lunch: { items: [] }, dinner: { items: [] }, snack: { items: [] } }, weight: null }
                 };
             }
-            const log = appState.logs[dateKey];
-            if (!log.stairs) log.stairs = { trips: 0, records: [] };
-            if (!Array.isArray(log.stairs.records)) log.stairs.records = [];
-            if (!log.dumbbell) log.dumbbell = { split: appState.activeSplit, completed: {} };
-            if (!log.dumbbell.completed) log.dumbbell.completed = {};
-            if (!log.diet) log.diet = { water: 0, supplements: {}, meals: {}, weight: null };
-            if (!log.diet.supplements) log.diet.supplements = {};
-            if (!log.diet.meals) log.diet.meals = {};
-            MEAL_META.forEach(m => {
-                if (!log.diet.meals[m.key]) log.diet.meals[m.key] = { done: false, highProtein: false, note: '' };
-            });
-            return log;
+            const l = appState.logs[k];
+            MEAL_META.forEach(m => { if (!l.diet.meals[m.key]) l.diet.meals[m.key] = { items: [] }; });
+            return l;
         }
 
-        function getCurrentLog() {
-            return ensureDayLog(selectedDateKey);
-        }
-
-        // ==================== Toast ====================
-        let toastTimer = null;
+        let toastT = null;
         function showToast(msg) {
             const el = document.getElementById('toast');
-            const text = document.getElementById('toastText');
-            if (!el || !text) return;
-            text.textContent = msg;
-            el.classList.remove('opacity-0', '-translate-y-1');
-            el.classList.add('opacity-100', 'translate-y-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                el.classList.remove('opacity-100', 'translate-y-0');
-                el.classList.add('opacity-0', '-translate-y-1');
-            }, 2200);
+            document.getElementById('toastText').textContent = msg;
+            el.classList.remove('opacity-0'); el.classList.add('opacity-100');
+            clearTimeout(toastT);
+            toastT = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2000);
         }
 
-        // ==================== 主题、日期与导航切换 ====================
         function applyTheme() {
-            const html = document.documentElement;
-            const themeMeta = document.getElementById('themeColorMeta');
-            const toggleBtn = document.getElementById('themeToggleBtn');
-            if (appState.settings.theme === 'dark') {
-                html.classList.add('dark');
-                html.classList.remove('light');
-                if (themeMeta) themeMeta.setAttribute('content', '#0f172a');
-                if (toggleBtn) toggleBtn.textContent = '☀️';
-            } else {
-                html.classList.remove('dark');
-                html.classList.add('light');
-                if (themeMeta) themeMeta.setAttribute('content', '#ffffff');
-                if (toggleBtn) toggleBtn.textContent = '🌙';
-            }
+            const dark = appState.settings.theme === 'dark';
+            document.documentElement.classList.toggle('dark', dark);
+            document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+            document.getElementById('themeColorMeta').content = dark ? '#000000' : '#f2f2f7';
         }
+        function toggleTheme() { appState.settings.theme = appState.settings.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); }
 
-        function toggleTheme() {
-            appState.settings.theme = appState.settings.theme === 'dark' ? 'light' : 'dark';
-            saveState();
-            applyTheme();
-        }
-
-        function switchTab(tab) {
-            activeTab = tab;
-            ['dashboard', 'stairs', 'dumbbell', 'diet'].forEach(t => {
-                const panel = document.getElementById(`tab-${t}`);
-                if (panel) panel.classList.toggle('hidden', t !== tab);
-            });
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const isActive = btn.dataset.tab === tab;
-                btn.classList.toggle('text-emerald-600', isActive);
-                btn.classList.toggle('dark:text-emerald-400', isActive);
-                btn.classList.toggle('text-slate-400', !isActive);
-                btn.classList.toggle('dark:text-slate-500', !isActive);
+        const TAB_TITLES = { dashboard: '摘要', cardio: '有氧', strength: '力量', diet: '饮食' };
+        function switchTab(t) {
+            activeTab = t;
+            document.getElementById('navTitle').textContent = TAB_TITLES[t];
+            ['dashboard', 'cardio', 'strength', 'diet'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== t));
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                const on = b.dataset.tab === t;
+                b.classList.toggle('text-[#007aff]', on);
+                b.classList.toggle('text-[#8e8e93]', !on);
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function shiftDate(delta) {
-            const d = parseDateKey(selectedDateKey);
-            d.setDate(d.getDate() + delta);
-            const nextKey = formatDateKey(d);
-            if (nextKey > getTodayKey()) return;
-            selectedDateKey = nextKey;
-            renderAll();
+            const d = parseDate(selectedDate); d.setDate(d.getDate() + delta);
+            const k = fmtDate(d); if (k > todayKey()) return;
+            selectedDate = k; renderAll();
         }
+        function jumpToToday() { selectedDate = todayKey(); renderAll(); }
+        function selectDate(k) { if (k <= todayKey()) { selectedDate = k; renderAll(); } }
 
-        function selectDateKey(key) {
-            if (key > getTodayKey()) return;
-            selectedDateKey = key;
-            renderAll();
-        }
-
-        function jumpToToday() {
-            selectedDateKey = getTodayKey();
-            renderAll();
-        }
-
-        function renderDateHeader() {
-            const today = getTodayKey();
-            const label = document.getElementById('currentDateLabel');
-            const nextBtn = document.getElementById('nextDateBtn');
-            if (selectedDateKey === today) {
-                label.textContent = '今天';
-            } else {
-                const d = parseDateKey(selectedDateKey);
-                label.textContent = `${d.getMonth() + 1}/${d.getDate()}`;
-            }
-            if (nextBtn) nextBtn.disabled = selectedDateKey >= today;
-            const sub = document.getElementById('headerSubtitle');
-            if (sub) sub.textContent = `${appState.settings.floorsPerTrip}楼爬楼 · 哑铃 · 饮食`;
-        }
-
-        // ==================== 指标计算 ====================
-        function getLatestWeight(beforeOrOnKey) {
-            const keys = Object.keys(appState.logs).filter(k => k <= beforeOrOnKey && appState.logs[k]?.diet?.weight).sort();
-            if (!keys.length) return appState.settings.defaultWeight || 70;
-            return Number(appState.logs[keys[keys.length - 1]].diet.weight);
-        }
-
-        function getPreviousWeight(beforeKey) {
-            const keys = Object.keys(appState.logs).filter(k => k < beforeKey && appState.logs[k]?.diet?.weight).sort();
-            if (!keys.length) return null;
-            return Number(appState.logs[keys[keys.length - 1]].diet.weight);
-        }
-
-        function calcStairsCalories(floors, weightKg) {
-            // 约 0.17 kcal / 层 / 70kg（按体重线性缩放）
-            return Math.round(floors * 0.17 * (weightKg / 70));
-        }
-
-        function calcDumbbellStats(log) {
-            const splitKey = log.dumbbell.split || appState.activeSplit || 'fullbody';
-            const split = appState.splits[splitKey] || appState.splits.fullbody;
-            let doneSets = 0;
-            let totalSets = 0;
-            let volume = 0;
-            split.exercises.forEach(ex => {
-                totalSets += ex.sets;
-                const arr = log.dumbbell.completed[ex.id] || [];
-                const count = arr.filter(Boolean).length;
-                doneSets += Math.min(count, ex.sets);
-                volume += Math.min(count, ex.sets) * ex.reps * ex.weight;
+        const getWeight = (k) => {
+            const ks = Object.keys(appState.logs).filter(x => x <= k && appState.logs[x]?.diet?.weight).sort();
+            return ks.length ? Number(appState.logs[ks[ks.length - 1]].diet.weight) : appState.settings.defaultWeight;
+        };
+        const getPrevWeight = (k) => {
+            const ks = Object.keys(appState.logs).filter(x => x < k && appState.logs[x]?.diet?.weight).sort();
+            return ks.length ? Number(appState.logs[ks[ks.length - 1]].diet.weight) : null;
+        };
+        const cardioStats = (l) => ({
+            count: l.cardio.records.length,
+            kcal: Math.round(l.cardio.records.reduce((a, b) => a + Number(b.kcal || 0), 0)),
+            min: Math.round(l.cardio.records.reduce((a, b) => a + Number(b.minutes || 0), 0))
+        });
+        const strengthStats = (l) => {
+            const plan = appState.plans.find(p => p.id === (l.strength.planId || appState.activePlanId)) || appState.plans[0];
+            let done = 0, total = 0, vol = 0;
+            plan.exercises.forEach(ex => {
+                total += ex.sets;
+                const c = Math.min((l.strength.completed[ex.id] || []).filter(Boolean).length, ex.sets);
+                done += c; vol += c * ex.reps * (ex.weight || 0);
             });
-            return { splitKey, splitName: split.name, doneSets, totalSets, volume: Math.round(volume) };
-        }
-
-        function calcDayCompletion(dateKey) {
-            const log = appState.logs[dateKey];
-            if (!log) return 0;
-            const stairsPct = Math.min(1, (log.stairs?.trips || 0) / Math.max(1, appState.settings.stairsGoal));
-            const dbStats = calcDumbbellStats(log);
-            const dbPct = dbStats.totalSets > 0 ? Math.min(1, dbStats.doneSets / dbStats.totalSets) : 0;
-            const waterPct = Math.min(1, (log.diet?.water || 0) / Math.max(1, appState.settings.waterGoal));
-            const meals = log.diet?.meals || {};
-            const mainMealsDone = ['breakfast', 'lunch', 'dinner'].filter(k => meals[k]?.done).length;
-            const vitDone = log.diet?.supplements?.multivitamin ? 1 : 0;
-            const dietPct = Math.min(1, (mainMealsDone + vitDone) / 4);
-            return Math.round((stairsPct * 25) + (dbPct * 25) + (waterPct * 25) + (dietPct * 25));
-        }
-
-        function calcStreak() {
-            let streak = 0;
-            const cursor = new Date();
+            return { plan, done, total, vol: Math.round(vol) };
+        };
+        const dietStats = (l) => {
+            let kcal = 0, protein = 0, meals = 0;
+            MEAL_META.forEach(m => {
+                const items = l.diet.meals[m.key]?.items || [];
+                if (items.length) meals++;
+                items.forEach(i => { kcal += Number(i.kcal || 0); protein += Number(i.protein || 0); });
+            });
+            return { kcal: Math.round(kcal), protein: Math.round(protein), meals };
+        };
+        const dayPct = (k) => {
+            const l = appState.logs[k]; if (!l) return 0;
+            const c = Math.min(1, cardioStats(l).kcal / Math.max(1, appState.settings.cardioKcalGoal));
+            const s = strengthStats(l); const sp = s.total ? Math.min(1, s.done / s.total) : 0;
+            const w = Math.min(1, (l.diet.water || 0) / Math.max(1, appState.settings.waterGoal));
+            const d = Math.min(1, dietStats(l).meals / 3);
+            return Math.round((c + sp + w + d) * 25);
+        };
+        const streakCount = () => {
+            let s = 0, cur = new Date();
             for (let i = 0; i < 365; i++) {
-                const key = formatDateKey(cursor);
-                const pct = calcDayCompletion(key);
-                if (pct >= 25) {
-                    streak++;
-                } else if (i > 0) {
-                    break;
-                }
-                cursor.setDate(cursor.getDate() - 1);
+                if (dayPct(fmtDate(cur)) >= 25) s++; else if (i > 0) break;
+                cur.setDate(cur.getDate() - 1);
             }
-            return streak;
-        }
+            return s;
+        };
 
-        function calcTotalFloorsAllTime() {
-            const fpt = appState.settings.floorsPerTrip || 14;
-            return Object.values(appState.logs).reduce((acc, l) => acc + ((l.stairs?.trips || 0) * fpt), 0);
-        }
-
-        // ==================== 渲染：总览 ====================
+        // ==================== RENDER DASHBOARD ====================
         function renderDashboard() {
-            const log = getCurrentLog();
-            const fpt = appState.settings.floorsPerTrip || 14;
-            const stairsGoal = appState.settings.stairsGoal || 4;
-            const waterGoal = appState.settings.waterGoal || 2250;
-            const weightKg = getLatestWeight(selectedDateKey);
+            const l = getLog(), c = cardioStats(l), s = strengthStats(l), d = dietStats(l);
+            const cGoal = appState.settings.cardioKcalGoal, calGoal = appState.settings.calorieGoal, wGoal = appState.settings.waterGoal;
+            const pct = dayPct(selectedDate);
+            const remain = Math.max(0, calGoal + c.kcal - d.kcal);
 
-            // 综合完成度
-            const overallPct = calcDayCompletion(selectedDateKey);
-            document.getElementById('dashOverallPct').textContent = `${overallPct}%`;
-            const circumference = 2 * Math.PI * 33; // 207.35
-            document.getElementById('dashRingCircle').style.strokeDashoffset = circumference * (1 - overallPct / 100);
+            document.getElementById('dateLabel').textContent = selectedDate === todayKey() ? '今天' : selectedDate.slice(5);
+            document.getElementById('nextDateBtn').disabled = selectedDate >= todayKey();
+            document.getElementById('dashStreak').textContent = streakCount();
+            document.getElementById('dashPctTag').textContent = pct;
+            document.getElementById('dashPct').textContent = pct + '%';
+            document.getElementById('dashHeadline').textContent = pct >= 100 ? '今日圆满达标！' : pct >= 60 ? '状态在线，继续冲刺' : pct > 0 ? '稳步推进中' : '开启今日健康闭环';
 
-            document.getElementById('dashStreak').textContent = calcStreak();
-            document.getElementById('dashTotalFloors').textContent = calcTotalFloorsAllTime();
+            document.getElementById('barCardioText').textContent = `${c.kcal} / ${cGoal} 千卡`;
+            document.getElementById('barCardio').style.width = Math.min(100, Math.round(c.kcal / cGoal * 100)) + '%';
+            document.getElementById('barStrengthText').textContent = `${s.done} / ${s.total} 组 · ${s.vol} kg`;
+            document.getElementById('barStrength').style.width = (s.total ? Math.min(100, Math.round(s.done / s.total * 100)) : 0) + '%';
+            document.getElementById('barDietText').textContent = `${d.kcal} / ${calGoal} 千卡 · 蛋白 ${d.protein}g`;
+            document.getElementById('barDiet').style.width = Math.min(100, Math.round(d.kcal / calGoal * 100)) + '%';
 
-            const headline = document.getElementById('dashHeadline');
-            const subtext = document.getElementById('dashSubtext');
-            if (overallPct >= 100) {
-                headline.textContent = '今日全满格达成！太强了';
-                subtext.textContent = '爬楼、力量、饮水与饮食全部达标，记得好好拉伸休息。';
-            } else if (overallPct >= 60) {
-                headline.textContent = '状态在线，冲刺收尾！';
-                subtext.textContent = '已完成大部分今日目标，补齐最后几项即可点亮全勤。';
-            } else if (overallPct > 0) {
-                headline.textContent = '已经迈出第一步';
-                subtext.textContent = '保持节奏，去爬一趟楼梯或完成几组哑铃训练吧。';
-            } else {
-                headline.textContent = '今天也要稳步推进';
-                subtext.textContent = '完成爬楼、哑铃、饮水与饮食四项打卡，点亮今日满格状态。';
-            }
+            document.getElementById('hcCardio').textContent = c.kcal;
+            document.getElementById('hcCardioSub').textContent = `今日 ${c.count} 次 · ${c.min} 分钟`;
+            document.getElementById('hcSets').textContent = s.done;
+            document.getElementById('hcTotalSets').textContent = `/ ${s.total} 组`;
+            document.getElementById('hcPlanName').textContent = s.plan.name;
+            document.getElementById('hcRemain').textContent = remain;
+            document.getElementById('hcDietSub').textContent = `已吃 ${d.kcal} · 蛋白 ${d.protein}g`;
 
-            // 爬楼
-            const trips = log.stairs.trips || 0;
-            const floors = trips * fpt;
-            const kcal = calcStairsCalories(floors, weightKg);
-            document.getElementById('dashStairsTrips').textContent = trips;
-            document.getElementById('dashStairsGoal').textContent = stairsGoal;
-            document.getElementById('dashStairsFloors').textContent = floors;
-            document.getElementById('dashStairsKcal').textContent = `${kcal} kcal`;
-            document.getElementById('dashPillStairs').textContent = `${trips}/${stairsGoal}趟`;
+            const tw = l.diet.weight, pw = getPrevWeight(selectedDate);
+            document.getElementById('hcWeight').textContent = tw ? Number(tw).toFixed(1) : '--';
+            document.getElementById('hcWeightDelta').textContent = tw && pw ? `${tw - pw > 0 ? '+' : ''}${(tw - pw).toFixed(1)}` : (tw ? '已记录' : '未记录');
 
-            // 哑铃
-            const dbStats = calcDumbbellStats(log);
-            document.getElementById('dashDumbbellSets').textContent = dbStats.doneSets;
-            document.getElementById('dashDumbbellTotalSets').textContent = dbStats.totalSets;
-            document.getElementById('dashDumbbellVol').textContent = dbStats.volume;
-            document.getElementById('dashDumbbellSplit').textContent = dbStats.splitName;
-            document.getElementById('dashPillDumbbell').textContent = `${dbStats.doneSets}组`;
+            const w = l.diet.water || 0;
+            document.getElementById('dashWater').textContent = w;
+            document.getElementById('dashWaterGoal').textContent = wGoal;
+            document.getElementById('dashWaterBar').style.width = Math.min(100, Math.round(w / wGoal * 100)) + '%';
 
-            // 饮水
-            const water = log.diet.water || 0;
-            const waterPct = Math.min(100, Math.round((water / waterGoal) * 100));
-            document.getElementById('dashWaterVal').textContent = water;
-            document.getElementById('dashWaterGoal').textContent = waterGoal;
-            document.getElementById('dashWaterBar').style.width = `${waterPct}%`;
-            document.getElementById('dashPillWater').textContent = `${waterPct}%`;
-
-            // 饮食
-            const mainMealsDone = ['breakfast', 'lunch', 'dinner'].filter(k => log.diet.meals[k]?.done).length;
-            const proteinCount = MEAL_META.filter(m => log.diet.meals[m.key]?.highProtein).length;
-            const vitDone = !!log.diet.supplements.multivitamin;
-            document.getElementById('dashMealsDone').textContent = mainMealsDone;
-            document.getElementById('dashProteinCount').textContent = proteinCount;
-            document.getElementById('dashPillDiet').textContent = `${mainMealsDone}/3餐`;
-            const vitBadge = document.getElementById('dashVitaminBadge');
-            vitBadge.textContent = vitDone ? '维生素 ✓' : '维生素未打卡';
-            vitBadge.className = vitDone
-                ? 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
-                : 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400';
-
-            // 体重
-            const todayWeight = log.diet.weight;
-            const prevWeight = getPreviousWeight(selectedDateKey);
-            document.getElementById('dashWeightVal').textContent = todayWeight ? Number(todayWeight).toFixed(1) : '--';
-            const deltaEl = document.getElementById('dashWeightDelta');
-            if (todayWeight && prevWeight) {
-                const diff = Number(todayWeight) - prevWeight;
-                const sign = diff > 0 ? '+' : '';
-                deltaEl.textContent = `${sign}${diff.toFixed(1)} kg`;
-            } else {
-                deltaEl.textContent = todayWeight ? '已记录' : '未记录';
-            }
-
-            // 7 天趋势图
-            renderWeekTrend();
-        }
-
-        function renderWeekTrend() {
-            const container = document.getElementById('weekTrendChart');
-            if (!container) return;
-            const base = new Date();
-            const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-            let html = '';
+            const wNames = ['日','一','二','三','四','五','六'];
+            const base = new Date(); let html = '';
             for (let i = 6; i >= 0; i--) {
-                const d = new Date(base);
-                d.setDate(base.getDate() - i);
-                const key = formatDateKey(d);
-                const pct = calcDayCompletion(key);
-                const isSelected = key === selectedDateKey;
-                const barHeight = Math.max(8, Math.round(pct * 0.72));
-                html += `
-                    <button onclick="selectDateKey('${key}')" class="flex flex-col items-center gap-1.5 group tap-active">
-                        <span class="text-[10px] font-bold ${isSelected ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">${pct}%</span>
-                        <div class="w-full max-w-[28px] h-[72px] bg-slate-100 dark:bg-slate-800 rounded-xl flex items-end overflow-hidden p-0.5 ${isSelected ? 'ring-2 ring-emerald-500 ring-offset-1 dark:ring-offset-slate-900' : ''}">
-                            <div class="w-full rounded-lg transition-all duration-300 ${pct >= 80 ? 'bg-emerald-500' : pct >= 40 ? 'bg-indigo-500' : pct > 0 ? 'bg-sky-400' : 'bg-slate-200 dark:bg-slate-700'}" style="height:${barHeight}px"></div>
-                        </div>
-                        <span class="text-[10px] font-semibold ${isSelected ? 'text-slate-900 dark:text-white font-extrabold' : 'text-slate-400'}">${i === 0 ? '今' : weekDays[d.getDay()]}</span>
-                    </button>
-                `;
-            }
-            container.innerHTML = html;
-        }
-
-        // ==================== 渲染与交互：14楼爬楼 ====================
-        let stairTimerInterval = null;
-        let stairTimerSeconds = 0;
-        let stairTimerRunning = false;
-
-        function renderStairs() {
-            const log = getCurrentLog();
-            const fpt = appState.settings.floorsPerTrip || 14;
-            const goal = appState.settings.stairsGoal || 4;
-            const trips = log.stairs.trips || 0;
-            const floors = trips * fpt;
-            const weightKg = getLatestWeight(selectedDateKey);
-            const pct = Math.min(100, Math.round((trips / Math.max(1, goal)) * 100));
-
-            document.getElementById('stairsPerTripTitle').textContent = fpt;
-            document.getElementById('stairsGoalBadge').textContent = `目标 ${goal} 趟`;
-            document.getElementById('stairsTripsCount').textContent = trips;
-            document.getElementById('stairsFloorsCount').textContent = floors;
-            document.getElementById('stairsProgressPct').textContent = `${pct}%`;
-            document.getElementById('stairsProgressBar').style.width = `${pct}%`;
-            document.getElementById('stairsElevation').textContent = floors * 3;
-            document.getElementById('stairsCalories').textContent = calcStairsCalories(floors, weightKg);
-
-            const timedRecords = log.stairs.records.filter(r => r.duration > 0);
-            if (timedRecords.length) {
-                const avg = Math.round(timedRecords.reduce((a, b) => a + b.duration, 0) / timedRecords.length);
-                document.getElementById('stairsAvgPace').textContent = formatDuration(avg);
-            } else {
-                document.getElementById('stairsAvgPace').textContent = '--';
-            }
-
-            // 渲染明细
-            const listEl = document.getElementById('stairsLogList');
-            document.getElementById('stairsLogCount').textContent = `${log.stairs.records.length} 条记录`;
-            if (!log.stairs.records.length) {
-                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">还没有爬楼记录，点击上方 + 号或计时器开始吧 🪜</p>`;
-            } else {
-                listEl.innerHTML = log.stairs.records.map((rec, idx) => `
-                    <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold flex items-center justify-center">${log.stairs.records.length - idx}</span>
-                            <div>
-                                <div class="text-xs font-bold">${fpt} 层 · ${rec.duration > 0 ? `耗时 ${formatDuration(rec.duration)}` : '快捷打卡'}</div>
-                                <div class="text-[10px] text-slate-400">${rec.time}</div>
-                            </div>
-                        </div>
-                        <button onclick="deleteStairRecord(${idx})" class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1">删除</button>
+                const dt = new Date(base); dt.setDate(base.getDate() - i);
+                const k = fmtDate(dt), p = dayPct(k), sel = k === selectedDate;
+                const col = p >= 80 ? 'bg-[#34c759]' : p >= 40 ? 'bg-[#007aff]' : p > 0 ? 'bg-[#ff9500]' : 'bg-[#d1d1d6] dark:bg-[#3a3a3c]';
+                html += `<button onclick="selectDate('${k}')" class="flex flex-col items-center gap-1 tap-active">
+                    <span class="text-[10px] font-semibold num-font ${sel ? 'text-[#007aff]' : 'text-[#8e8e93]'}">${p}%</span>
+                    <div class="w-full max-w-[26px] h-[68px] bg-[#f2f2f7] dark:bg-[#2c2c2e] rounded-xl p-0.5 flex items-end ${sel ? 'ring-2 ring-[#007aff]' : ''}">
+                        <div class="w-full rounded-lg ${col}" style="height:${Math.max(8, Math.round(p*0.64))}px"></div>
                     </div>
-                `).join('');
+                    <span class="text-[10px] ${sel ? 'text-[#007aff] font-bold' : 'text-[#8e8e93]'}">${i === 0 ? '今' : wNames[dt.getDay()]}</span>
+                </button>`;
             }
+            document.getElementById('weekTrend').innerHTML = html;
         }
 
-        function adjustStairs(delta) {
-            const log = getCurrentLog();
-            if (delta > 0) {
-                log.stairs.trips = (log.stairs.trips || 0) + 1;
-                log.stairs.records.unshift({ time: formatClockTime(), duration: 0 });
-                if (log.stairs.trips === appState.settings.stairsGoal) {
-                    showToast(`🎉 今日 ${appState.settings.stairsGoal} 趟爬楼目标达成！`);
-                }
-            } else if (delta < 0 && log.stairs.trips > 0) {
-                log.stairs.trips -= 1;
-                if (log.stairs.records.length) log.stairs.records.shift();
-            }
-            saveState();
-            renderAll();
+        // ==================== RENDER & ACTIONS: CARDIO ====================
+        let cTimer = null, cSec = 0, cRun = false;
+        function renderCardio() {
+            const l = getLog(), c = cardioStats(l), goal = appState.settings.cardioKcalGoal;
+            const wt = getWeight(selectedDate);
+            const cur = appState.cardioTypes.find(t => t.id === selectedCardioId) || appState.cardioTypes[0];
+            selectedCardioId = cur.id;
+            const presets = cur.unit === '趟' ? [1, 2, 4, 6] : [15, 20, 30, 45];
+            const est = Math.max(1, Math.round(cardioAmount * cur.kcalPerUnit * (wt / 70)));
+
+            document.getElementById('cTotalKcal').textContent = c.kcal;
+            document.getElementById('cSummarySub').textContent = `${c.count} 次 · 约 ${c.min} 分钟`;
+            document.getElementById('cBar').style.width = Math.min(100, Math.round(c.kcal / goal * 100)) + '%';
+
+            document.getElementById('cardioTypeScroll').innerHTML = appState.cardioTypes.map(t => `
+                <button onclick="selectCardioType('${t.id}')" class="shrink-0 flex flex-col items-center px-4 py-2.5 rounded-2xl tap-active ${t.id === cur.id ? 'bg-[#1c1c1e] dark:bg-white text-white dark:text-black' : 'bg-white dark:bg-[#1c1c1e]'} apple-card">
+                    <span class="text-xl">${t.icon}</span>
+                    <span class="text-xs font-semibold mt-1 whitespace-nowrap">${t.name}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('cCurIcon').textContent = cur.icon;
+            document.getElementById('cCurName').textContent = cur.name;
+            document.getElementById('cCurSub').textContent = `${cur.defaultUnitLabel} · 预估 ${est} 千卡`;
+            document.getElementById('cAmount').textContent = cardioAmount;
+            document.getElementById('cUnit').textContent = cur.unit;
+            document.getElementById('cLogBtn').textContent = `记录这次${cur.name}（+${est} 千卡）`;
+            document.getElementById('cPresets').innerHTML = presets.map(v => `
+                <button onclick="setCardioAmt(${v})" class="py-1.5 rounded-xl text-xs font-semibold tap-active ${cardioAmount === v ? 'bg-[#ff2d55]/15 text-[#ff2d55]' : 'bg-[#f2f2f7] dark:bg-[#2c2c2e] text-[#8e8e93]'}">${v}${cur.unit}</button>
+            `).join('');
+
+            document.getElementById('cLogCount').textContent = `${l.cardio.records.length} 条`;
+            document.getElementById('cLogList').innerHTML = l.cardio.records.length ? l.cardio.records.map(r => `
+                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#f2f2f7] dark:bg-[#2c2c2e]">
+                    <div class="flex items-center gap-2.5"><span class="text-xl">${r.icon}</span><div><div class="text-xs font-bold">${r.name} · ${r.summary}</div><div class="text-[11px] text-[#8e8e93]">${r.time} · 消耗 ${r.kcal} 千卡</div></div></div>
+                    <button onclick="delCardio('${r.id}')" class="text-xs text-[#ff2d55] px-2 py-1">删除</button>
+                </div>
+            `).join('') : '<p class="text-xs text-[#8e8e93] text-center py-4">选一个有氧项目，开启今日燃脂 🔥</p>';
+            document.getElementById('cTipBox').textContent = `💡 ${cur.name}小贴士：${cur.tip || '循序渐进，注意热身与补水'}`;
         }
 
-        function deleteStairRecord(idx) {
-            const log = getCurrentLog();
-            log.stairs.records.splice(idx, 1);
-            log.stairs.trips = Math.max(0, (log.stairs.trips || 0) - 1);
-            saveState();
-            renderAll();
+        function selectCardioType(id) {
+            selectedCardioId = id;
+            const cur = appState.cardioTypes.find(t => t.id === id);
+            cardioAmount = cur && cur.unit === '趟' ? 4 : 20;
+            renderCardio();
+        }
+        function stepCardio(d) {
+            const cur = appState.cardioTypes.find(t => t.id === selectedCardioId);
+            cardioAmount = Math.max(1, cardioAmount + d * (cur.unit === '趟' ? 1 : 5));
+            renderCardio();
+        }
+        function setCardioAmt(v) { cardioAmount = v; renderCardio(); }
+        function logQuickCardio() {
+            const l = getLog(), wt = getWeight(selectedDate);
+            const cur = appState.cardioTypes.find(t => t.id === selectedCardioId);
+            const kcal = Math.max(1, Math.round(cardioAmount * cur.kcalPerUnit * (wt / 70)));
+            l.cardio.records.unshift({ id: 'c_' + Date.now(), typeId: cur.id, name: cur.name, icon: cur.icon, summary: `${cardioAmount} ${cur.unit}`, minutes: cur.unit === '分钟' ? cardioAmount : cardioAmount * 2, kcal, time: fmtClock() });
+            saveState(); renderAll(); showToast(`🔥 已记录 +${kcal} 千卡`);
+        }
+        function delCardio(id) { const l = getLog(); l.cardio.records = l.cardio.records.filter(r => r.id !== id); saveState(); renderAll(); }
+        function toggleCardioTimer() {
+            if (cRun) { clearInterval(cTimer); cRun = false; document.getElementById('cTimerBtn').textContent = '继续'; }
+            else { cRun = true; document.getElementById('cTimerBtn').textContent = '暂停'; cTimer = setInterval(() => { cSec++; document.getElementById('cTimerDisplay').textContent = fmtDur(cSec); }, 1000); }
+        }
+        function finishCardioTimer() {
+            if (cSec < 5) { showToast('先开始计时再完成吧'); return; }
+            const l = getLog(), wt = getWeight(selectedDate), cur = appState.cardioTypes.find(t => t.id === selectedCardioId);
+            const kcal = Math.max(1, Math.round((cSec / 60) * cur.kcalPerMin * (wt / 70)));
+            l.cardio.records.unshift({ id: 'c_' + Date.now(), typeId: cur.id, name: cur.name, icon: cur.icon, summary: `计时 ${fmtDur(cSec)}`, minutes: Math.max(1, Math.round(cSec / 60)), kcal, time: fmtClock() });
+            resetCardioTimer(); saveState(); renderAll(); showToast(`🔥 燃脂 +${kcal} 千卡`);
+        }
+        function resetCardioTimer() { clearInterval(cTimer); cRun = false; cSec = 0; document.getElementById('cTimerDisplay').textContent = '00:00'; document.getElementById('cTimerBtn').textContent = '开始'; }
+        function openCustomCardio() {
+            openModal(`<div class="flex justify-between items-center"><h3 class="text-base font-bold">新建自定义有氧项目</h3><button onclick="closeModal()" class="text-[#8e8e93]">取消</button></div>
+                <div class="bg-white dark:bg-[#2c2c2e] rounded-2xl p-4 space-y-3">
+                    <input id="ncName" placeholder="项目名称（如：椭圆机 / 羽毛球）" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] text-sm">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="ncUnit" value="分钟" placeholder="单位" class="px-3.5 py-2.5 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] text-sm">
+                        <input id="ncKcal" type="number" value="8" placeholder="每单位千卡" class="px-3.5 py-2.5 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] text-sm">
+                    </div>
+                    <button onclick="saveCustomCardio()" class="w-full py-3 rounded-2xl bg-[#ff2d55] text-white text-sm font-semibold tap-active">添加到有氧列表</button>
+                </div>`);
+        }
+        function saveCustomCardio() {
+            const name = document.getElementById('ncName').value.trim(); if (!name) return;
+            const unit = document.getElementById('ncUnit').value.trim() || '分钟';
+            const k = Math.max(1, Number(document.getElementById('ncKcal').value) || 8);
+            const id = 'custom_' + Date.now();
+            appState.cardioTypes.push({ id, name, icon: '⚡', unit, defaultUnitLabel: '自定义有氧', kcalPerUnit: k, kcalPerMin: k, tip: '循序渐进，注意热身与补水' });
+            selectedCardioId = id; cardioAmount = unit === '分钟' ? 20 : 1;
+            saveState(); closeModal(); renderCardio(); showToast(`已添加「${name}」`);
         }
 
-        function toggleStairTimer() {
-            const btn = document.getElementById('stairTimerToggleBtn');
-            if (stairTimerRunning) {
-                clearInterval(stairTimerInterval);
-                stairTimerRunning = false;
-                btn.textContent = '继续计时';
-            } else {
-                stairTimerRunning = true;
-                btn.textContent = '暂停计时';
-                stairTimerInterval = setInterval(() => {
-                    stairTimerSeconds++;
-                    document.getElementById('stairTimerDisplay').textContent = formatDuration(stairTimerSeconds);
-                }, 1000);
-            }
-        }
-
-        function recordStairLap() {
-            const log = getCurrentLog();
-            const dur = stairTimerSeconds;
-            log.stairs.trips = (log.stairs.trips || 0) + 1;
-            log.stairs.records.unshift({ time: formatClockTime(), duration: dur });
-            resetStairTimer();
-            saveState();
-            renderAll();
-            showToast(dur > 0 ? `🪜 已记录 1 趟（耗时 ${formatDuration(dur)}）` : '🪜 已记录 1 趟爬楼！');
-        }
-
-        function resetStairTimer() {
-            clearInterval(stairTimerInterval);
-            stairTimerRunning = false;
-            stairTimerSeconds = 0;
-            const display = document.getElementById('stairTimerDisplay');
-            const btn = document.getElementById('stairTimerToggleBtn');
-            if (display) display.textContent = '00:00';
-            if (btn) btn.textContent = '开始计时';
-        }
-
-        // ==================== 渲染与交互：哑铃力量 ====================
-        let restInterval = null;
-        let restRemaining = 60;
-
-        function playBeep() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, ctx.currentTime);
-                gain.gain.setValueAtTime(0.12, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.35);
-            } catch (e) {}
-            if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
-        }
-
-        function startRestTimer(seconds) {
-            clearInterval(restInterval);
-            restRemaining = seconds;
-            document.getElementById('restTimerDisplay').textContent = formatDuration(restRemaining);
-            restInterval = setInterval(() => {
-                restRemaining--;
-                document.getElementById('restTimerDisplay').textContent = formatDuration(Math.max(0, restRemaining));
-                if (restRemaining <= 0) {
-                    clearInterval(restInterval);
-                    playBeep();
-                    showToast('🔔 组间休息结束，开始下一组！');
-                }
+        // ==================== RENDER & ACTIONS: STRENGTH ====================
+        let rTimer = null, rSec = 60;
+        function startRest(s) {
+            clearInterval(rTimer); rSec = s; document.getElementById('restDisplay').textContent = fmtDur(rSec);
+            rTimer = setInterval(() => {
+                rSec--; document.getElementById('restDisplay').textContent = fmtDur(Math.max(0, rSec));
+                if (rSec <= 0) { clearInterval(rTimer); if (navigator.vibrate) navigator.vibrate([150, 80, 150]); showToast('🔔 组间休息结束！'); }
             }, 1000);
         }
+        function stopRest() { clearInterval(rTimer); rSec = 60; document.getElementById('restDisplay').textContent = '01:00'; }
 
-        function stopRestTimer() {
-            clearInterval(restInterval);
-            restRemaining = 60;
-            document.getElementById('restTimerDisplay').textContent = formatDuration(restRemaining);
-        }
+        function renderStrength() {
+            const l = getLog(), st = strengthStats(l), plan = st.plan;
+            document.getElementById('planScroll').innerHTML = appState.plans.map(p => `
+                <button onclick="selectPlan('${p.id}')" class="shrink-0 text-left px-4 py-2.5 rounded-2xl tap-active ${p.id === plan.id ? 'bg-[#1c1c1e] dark:bg-white text-white dark:text-black' : 'bg-white dark:bg-[#1c1c1e]'} apple-card min-w-[132px]">
+                    <div class="flex justify-between items-center text-[10px] opacity-75 mb-1"><span>${p.tag}</span><span>${p.exercises.length}动作</span></div>
+                    <div class="text-xs font-bold whitespace-nowrap">${p.name}</div>
+                </button>
+            `).join('');
+            document.getElementById('stPlanTitle').textContent = plan.name;
+            document.getElementById('stPlanDesc').textContent = plan.desc;
+            document.getElementById('stSetsSummary').textContent = `${st.done} / ${st.total}`;
+            document.getElementById('stVolSummary').textContent = `${st.vol} kg`;
 
-        function selectSplit(splitKey) {
-            const log = getCurrentLog();
-            appState.activeSplit = splitKey;
-            log.dumbbell.split = splitKey;
-            saveState();
-            renderAll();
-        }
-
-        function toggleSet(exId, setIdx, totalSets) {
-            const log = getCurrentLog();
-            if (!Array.isArray(log.dumbbell.completed[exId])) {
-                log.dumbbell.completed[exId] = Array(totalSets).fill(false);
-            }
-            const arr = log.dumbbell.completed[exId];
-            while (arr.length < totalSets) arr.push(false);
-            arr[setIdx] = !arr[setIdx];
-            saveState();
-            renderAll();
-            if (arr[setIdx]) {
-                startRestTimer(60);
-            }
-        }
-
-        function updateExerciseParam(splitKey, exId, field, value) {
-            const split = appState.splits[splitKey];
-            if (!split) return;
-            const ex = split.exercises.find(e => e.id === exId);
-            if (!ex) return;
-            const num = Number(value);
-            if (!isNaN(num) && num >= 0) {
-                ex[field] = num;
-                saveState();
-                renderAll();
-            }
-        }
-
-        function deleteExercise(splitKey, exId) {
-            const split = appState.splits[splitKey];
-            if (!split) return;
-            split.exercises = split.exercises.filter(e => e.id !== exId);
-            saveState();
-            renderAll();
-            showToast('已删除动作');
-        }
-
-        function toggleAddExerciseBox() {
-            document.getElementById('addExerciseBox').classList.toggle('hidden');
-        }
-
-        function addCustomExercise() {
-            const name = document.getElementById('newExName').value.trim();
-            const sets = Math.max(1, Math.min(10, Number(document.getElementById('newExSets').value) || 4));
-            const reps = Math.max(1, Number(document.getElementById('newExReps').value) || 12);
-            const weight = Math.max(0, Number(document.getElementById('newExWeight').value) || 0);
-            if (!name) {
-                showToast('请输入动作名称');
+            const listEl = document.getElementById('strengthList');
+            if (!plan.exercises.length) {
+                listEl.innerHTML = `<div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-8 text-center space-y-3 apple-card"><p class="text-xs text-[#8e8e93]">这个计划里还没有动作</p><button onclick="openExLibrary()" class="px-5 py-2.5 rounded-2xl bg-[#007aff] text-white text-xs font-semibold">从分类动作库添加</button></div>`;
                 return;
             }
-            const log = getCurrentLog();
-            const splitKey = log.dumbbell.split || appState.activeSplit || 'fullbody';
-            appState.splits[splitKey].exercises.push({
-                id: 'custom_' + Date.now(),
-                name,
-                muscle: '自定义',
-                sets,
-                reps,
-                weight
-            });
-            document.getElementById('newExName').value = '';
-            toggleAddExerciseBox();
-            saveState();
-            renderAll();
-            showToast(`已添加「${name}」`);
-        }
-
-        function renderDumbbell() {
-            const log = getCurrentLog();
-            const currentSplit = log.dumbbell.split || appState.activeSplit || 'fullbody';
-            const splitObj = appState.splits[currentSplit] || appState.splits.fullbody;
-
-            // 分化选择器
-            const selector = document.getElementById('splitSelector');
-            selector.innerHTML = Object.entries(appState.splits).map(([key, sp]) => {
-                const active = key === currentSplit;
-                return `<button onclick="selectSplit('${key}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap tap-active transition ${active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">${sp.name}</button>`;
-            }).join('');
-
-            const stats = calcDumbbellStats(log);
-            document.getElementById('dbDoneSets').textContent = stats.doneSets;
-            document.getElementById('dbTotalSets').textContent = stats.totalSets;
-            document.getElementById('dbTotalVol').textContent = stats.volume;
-
-            const listEl = document.getElementById('dumbbellList');
-            if (!splitObj.exercises.length) {
-                listEl.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200/80 dark:border-slate-800">当前计划暂无动作，点击右上角「+ 添加动作」</div>`;
-                return;
-            }
-
-            listEl.innerHTML = splitObj.exercises.map(ex => {
-                const completedArr = log.dumbbell.completed[ex.id] || [];
-                const doneCount = completedArr.slice(0, ex.sets).filter(Boolean).length;
-                const allDone = doneCount >= ex.sets;
-                const setBtns = Array.from({ length: ex.sets }, (_, i) => {
-                    const checked = !!completedArr[i];
-                    return `
-                        <button onclick="toggleSet('${ex.id}', ${i}, ${ex.sets})" class="flex-1 min-w-[44px] py-2 rounded-xl text-xs font-extrabold tap-active transition border ${checked ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
-                            ${checked ? '✓' : `第${i + 1}组`}
-                        </button>
-                    `;
+            listEl.innerHTML = plan.exercises.map(ex => {
+                const arr = l.strength.completed[ex.id] || [];
+                const doneCnt = arr.slice(0, ex.sets).filter(Boolean).length;
+                const btns = Array.from({ length: ex.sets }, (_, i) => {
+                    const ok = !!arr[i];
+                    return `<button onclick="toggleSet('${ex.id}',${i},${ex.sets})" class="py-2 rounded-xl text-xs font-semibold tap-active ${ok ? 'bg-[#34c759] text-white' : 'bg-[#f2f2f7] dark:bg-[#2c2c2e]'}">${ok ? `✓ 第${i+1}组` : `第 ${i+1} 组`}</button>`;
                 }).join('');
-
-                return `
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${allDone ? 'border-indigo-300 dark:border-indigo-700' : 'border-slate-200/80 dark:border-slate-800'} shadow-sm space-y-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <h4 class="text-sm font-extrabold">${ex.name}</h4>
-                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${ex.muscle}</span>
-                                </div>
-                                <div class="flex items-center gap-3 mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                                    <label class="flex items-center gap-1">
-                                        重量
-                                        <input type="number" step="0.5" min="0" value="${ex.weight}" onchange="updateExerciseParam('${currentSplit}','${ex.id}','weight',this.value)" class="w-12 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-center">
-                                        kg
-                                    </label>
-                                    <label class="flex items-center gap-1">
-                                        次数
-                                        <input type="number" min="1" value="${ex.reps}" onchange="updateExerciseParam('${currentSplit}','${ex.id}','reps',this.value)" class="w-11 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-center">
-                                        次
-                                    </label>
-                                </div>
-                            </div>
-                            <button onclick="deleteExercise('${currentSplit}','${ex.id}')" class="text-[11px] text-slate-400 hover:text-rose-500 px-1.5 py-0.5">删除</button>
-                        </div>
-                        <div class="flex items-center gap-2 flex-wrap">${setBtns}</div>
+                return `<div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card space-y-3 ${doneCnt >= ex.sets ? 'ring-1 ring-[#34c759]/60' : ''}">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-bold">${ex.name}</span><span class="px-2 py-0.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-[10px] font-semibold">${ex.muscle}</span><span class="px-2 py-0.5 rounded-full bg-[#f2f2f7] dark:bg-[#2c2c2e] text-[#8e8e93] text-[10px]">${ex.equip}</span></div>
+                        <button onclick="removeEx('${ex.id}')" class="text-xs text-[#ff2d55]">移除</button>
                     </div>
-                `;
+                    <div class="grid grid-cols-3 gap-2 bg-[#f2f2f7] dark:bg-[#2c2c2e] rounded-2xl p-2.5 text-center">
+                        <div><div class="text-[10px] text-[#8e8e93] mb-1">重量(kg)</div><input type="number" step="0.5" value="${ex.weight}" onchange="updEx('${ex.id}','weight',this.value)" class="w-16 py-1 rounded-lg bg-white dark:bg-[#1c1c1e] text-xs font-bold text-center num-font"></div>
+                        <div><div class="text-[10px] text-[#8e8e93] mb-1">次数</div><input type="number" value="${ex.reps}" onchange="updEx('${ex.id}','reps',this.value)" class="w-16 py-1 rounded-lg bg-white dark:bg-[#1c1c1e] text-xs font-bold text-center num-font"></div>
+                        <div><div class="text-[10px] text-[#8e8e93] mb-1">组数</div><div class="flex items-center justify-center gap-1.5"><button onclick="adjSets('${ex.id}',-1)" class="w-6 h-6 rounded-lg bg-white dark:bg-[#1c1c1e] font-bold">−</button><span class="text-xs font-bold num-font">${ex.sets}</span><button onclick="adjSets('${ex.id}',1)" class="w-6 h-6 rounded-lg bg-white dark:bg-[#1c1c1e] font-bold">+</button></div></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">${btns}</div>
+                </div>`;
             }).join('');
         }
-
-        // ==================== 渲染与交互：饮食与补剂 ====================
-        function addWater(ml) {
-            const log = getCurrentLog();
-            const goal = appState.settings.waterGoal || 2250;
-            const prev = log.diet.water || 0;
-            log.diet.water = Math.max(0, prev + ml);
-            saveState();
-            renderAll();
-            if (ml > 0 && log.diet.water >= goal && prev < goal) {
-                showToast(`💧 今日 ${goal}ml 饮水目标达成！`);
-            }
+        function selectPlan(id) { appState.activePlanId = id; getLog().strength.planId = id; saveState(); renderAll(); }
+        function toggleSet(id, idx, total) {
+            const l = getLog();
+            if (!Array.isArray(l.strength.completed[id])) l.strength.completed[id] = Array(total).fill(false);
+            while (l.strength.completed[id].length < total) l.strength.completed[id].push(false);
+            l.strength.completed[id][idx] = !l.strength.completed[id][idx];
+            saveState(); renderAll();
+            if (l.strength.completed[id][idx]) startRest(60);
+        }
+        function updEx(id, field, val) {
+            const p = strengthStats(getLog()).plan, ex = p.exercises.find(e => e.id === id);
+            if (ex && Number(val) >= 0) { ex[field] = Number(val); saveState(); renderAll(); }
+        }
+        function adjSets(id, d) {
+            const p = strengthStats(getLog()).plan, ex = p.exercises.find(e => e.id === id);
+            if (ex) { ex.sets = Math.max(1, Math.min(10, ex.sets + d)); saveState(); renderAll(); }
+        }
+        function removeEx(id) { const p = strengthStats(getLog()).plan; p.exercises = p.exercises.filter(e => e.id !== id); saveState(); renderAll(); }
+        function openExLibrary() {
+            const renderLib = () => {
+                const list = EXERCISE_LIBRARY.filter(e => (selectedMuscle === '全部' || e.muscle === selectedMuscle) && (!libQuery || e.name.includes(libQuery) || e.equip.includes(libQuery)));
+                openModal(`<div class="flex justify-between items-center"><h3 class="text-base font-bold">动作库（点选加入当前计划）</h3><button onclick="closeModal()" class="text-[#007aff] text-sm font-semibold">完成</button></div>
+                    <input oninput="libQuery=this.value.trim();openExLibrary()" value="${libQuery}" placeholder="🔍 搜索动作名称（卧推、深蹲、划船）" class="w-full px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#2c2c2e] text-sm">
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${MUSCLE_GROUPS.map(m => `<button onclick="selectedMuscle='${m}';openExLibrary()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 ${m === selectedMuscle ? 'bg-[#007aff] text-white' : 'bg-white dark:bg-[#2c2c2e]'}">${m}</button>`).join('')}</div>
+                    <div class="space-y-2 max-h-[38vh] overflow-y-auto">${list.map(e => `<button onclick="addFromLib('${e.id}')" class="w-full flex justify-between items-center px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#2c2c2e] text-left tap-active"><div><div class="text-xs font-bold">${e.name}</div><div class="text-[11px] text-[#8e8e93]">${e.muscle} · ${e.equip} · 建议 ${e.defaultSets}×${e.defaultReps}</div></div><span class="px-3 py-1 rounded-full bg-[#007aff]/10 text-[#007aff] text-xs font-semibold">+ 加入</span></button>`).join('')}</div>
+                    <div class="flex gap-2"><input id="manExName" placeholder="动作库没有？手写自定义动作" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#2c2c2e] text-xs"><button onclick="addManualEx()" class="px-4 py-2 rounded-xl bg-[#007aff] text-white text-xs font-semibold">添加</button></div>`);
+            };
+            renderLib();
+        }
+        function addFromLib(libId) {
+            const tpl = EXERCISE_LIBRARY.find(x => x.id === libId), p = strengthStats(getLog()).plan;
+            p.exercises.push({ id: 'ex_' + Date.now() + Math.random(), name: tpl.name, muscle: tpl.muscle, equip: tpl.equip, sets: tpl.defaultSets, reps: tpl.defaultReps, weight: tpl.defaultWeight });
+            saveState(); renderAll(); showToast(`已加入「${tpl.name}」`);
+        }
+        function addManualEx() {
+            const name = document.getElementById('manExName').value.trim(); if (!name) return;
+            strengthStats(getLog()).plan.exercises.push({ id: 'ex_' + Date.now(), name, muscle: '自定义', equip: '自选', sets: 4, reps: 12, weight: 10 });
+            saveState(); renderAll(); showToast(`已添加「${name}」`); document.getElementById('manExName').value = '';
+        }
+        function openNewPlanModal() {
+            openModal(`<div class="flex justify-between items-center"><h3 class="text-base font-bold">制定自定义训练计划</h3><button onclick="closeModal()" class="text-[#8e8e93]">取消</button></div>
+                <div class="bg-white dark:bg-[#2c2c2e] rounded-2xl p-4 space-y-3">
+                    <input id="npName" placeholder="计划名称（如：周五胸背超级组）" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] text-sm">
+                    <input id="npDesc" placeholder="简介（选填）" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] text-sm">
+                    <button onclick="createPlan()" class="w-full py-3 rounded-2xl bg-[#007aff] text-white text-sm font-semibold tap-active">创建并去选动作</button>
+                </div>`);
+        }
+        function createPlan() {
+            const name = document.getElementById('npName').value.trim(); if (!name) return;
+            const id = 'plan_custom_' + Date.now();
+            appState.plans.unshift({ id, name, tag: '自定义', desc: document.getElementById('npDesc').value.trim() || '我的专属训练计划', exercises: [] });
+            appState.activePlanId = id; getLog().strength.planId = id;
+            saveState(); renderAll(); openExLibrary();
         }
 
-        function toggleSupplement(key) {
-            const log = getCurrentLog();
-            log.diet.supplements[key] = !log.diet.supplements[key];
-            saveState();
-            renderAll();
-        }
-
-        function toggleMealField(mealKey, field) {
-            const log = getCurrentLog();
-            log.diet.meals[mealKey][field] = !log.diet.meals[mealKey][field];
-            if (field === 'highProtein' && log.diet.meals[mealKey].highProtein) {
-                log.diet.meals[mealKey].done = true;
-            }
-            saveState();
-            renderAll();
-        }
-
-        function updateMealNote(mealKey, value) {
-            const log = getCurrentLog();
-            log.diet.meals[mealKey].note = value;
-            if (value.trim() && !log.diet.meals[mealKey].done) {
-                log.diet.meals[mealKey].done = true;
-            }
-            saveState();
-            renderDashboard();
-        }
-
-        function saveWeight() {
-            const val = parseFloat(document.getElementById('weightInput').value);
-            if (isNaN(val) || val < 30 || val > 200) {
-                showToast('请输入有效体重（30–200 kg）');
-                return;
-            }
-            const log = getCurrentLog();
-            log.diet.weight = Math.round(val * 10) / 10;
-            saveState();
-            renderAll();
-            showToast(`⚖️ 已记录体重 ${log.diet.weight} kg`);
-        }
-
+        // ==================== RENDER & ACTIONS: DIET ====================
         function renderDiet() {
-            const log = getCurrentLog();
-            const goal = appState.settings.waterGoal || 2250;
-            const water = log.diet.water || 0;
-            const pct = Math.min(100, Math.round((water / goal) * 100));
+            const l = getLog(), d = dietStats(l), cKcal = cardioStats(l).kcal, goal = appState.settings.calorieGoal;
+            const budget = goal + cKcal, remain = Math.max(0, budget - d.kcal), over = d.kcal > budget;
+            document.getElementById('dTotalKcal').textContent = d.kcal;
+            document.getElementById('dRemainKcal').textContent = remain;
+            document.getElementById('dProtein').textContent = d.protein + 'g';
+            document.getElementById('dCalBar').style.width = Math.min(100, Math.round(d.kcal / Math.max(1, budget) * 100)) + '%';
+            document.getElementById('dCalBar').className = `h-full rounded-full transition-all ${over ? 'bg-[#ff2d55]' : 'bg-[#ff9500]'}`;
+            document.getElementById('dBudgetSub').textContent = `基础预算 ${goal} + 运动奖励 ${cKcal} 千卡`;
 
-            document.getElementById('dietWaterGoal').textContent = goal;
-            document.getElementById('dietWaterVal').textContent = water;
-            document.getElementById('dietWaterPct').textContent = `${pct}%`;
-            document.getElementById('dietWaterBar').style.width = `${pct}%`;
-
-            // 补剂
-            const supGrid = document.getElementById('supplementGrid');
-            supGrid.innerHTML = SUPPLEMENTS.map(s => {
-                const checked = !!log.diet.supplements[s.key];
-                return `
-                    <button onclick="toggleSupplement('${s.key}')" class="flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-bold tap-active transition ${checked ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
-                        <span>${s.icon} ${s.label}</span>
-                        <span>${checked ? '✓' : '○'}</span>
-                    </button>
-                `;
-            }).join('');
-
-            // 餐食
-            const mealsEl = document.getElementById('mealsContainer');
-            mealsEl.innerHTML = MEAL_META.map(m => {
-                const data = log.diet.meals[m.key] || { done: false, highProtein: false, note: '' };
-                const safeNote = (data.note || '').replace(/"/g, '&quot;');
-                return `
-                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <button onclick="toggleMealField('${m.key}','done')" class="flex items-center gap-2 text-xs font-extrabold tap-active">
-                                <span class="w-5 h-5 rounded-md flex items-center justify-center text-[11px] ${data.done ? 'bg-emerald-500 text-white' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-transparent'}">✓</span>
-                                <span>${m.icon} ${m.label}</span>
-                            </button>
-                            <button onclick="toggleMealField('${m.key}','highProtein')" class="px-2 py-0.5 rounded-lg text-[10px] font-bold tap-active border ${data.highProtein ? 'bg-amber-100 dark:bg-amber-950/70 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400'}">
-                                🥩 高蛋白
-                            </button>
-                        </div>
-                        <input type="text" value="${safeNote}" placeholder="${m.placeholder}" oninput="updateMealNote('${m.key}', this.value)" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            document.getElementById('mealsList').innerHTML = MEAL_META.map(m => {
+                const items = l.diet.meals[m.key]?.items || [];
+                const mk = Math.round(items.reduce((a, b) => a + Number(b.kcal || 0), 0));
+                const mp = Math.round(items.reduce((a, b) => a + Number(b.protein || 0), 0));
+                return `<div class="bg-white dark:bg-[#1c1c1e] rounded-3xl p-4 apple-card space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2"><span class="text-xl">${m.icon}</span><div><div class="text-sm font-bold">${m.label}</div><div class="text-[11px] text-[#8e8e93] num-font">${mk} 千卡 · 蛋白 ${mp}g</div></div></div>
+                        <button onclick="openFoodPicker('${m.key}')" class="px-3 py-1.5 rounded-full bg-[#007aff]/10 text-[#007aff] text-xs font-semibold tap-active">+ 选食物</button>
                     </div>
-                `;
+                    ${items.length ? items.map(it => `<div class="flex justify-between items-center px-3 py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#2c2c2e] text-xs"><div><span class="font-semibold">${it.name}</span> <span class="text-[#8e8e93]">${it.spec}</span></div><div class="flex items-center gap-2"><span class="font-bold text-[#d97706] num-font">${it.kcal} 千卡</span><button onclick="removeFood('${m.key}','${it.uid}')" class="text-[#8e8e93]">✕</button></div></div>`).join('') : '<p class="text-[11px] text-[#aeaeb2]">点右上角「+ 选食物」快速累加</p>'}
+                </div>`;
             }).join('');
 
-            // 体重输入框
-            const wInput = document.getElementById('weightInput');
-            wInput.value = log.diet.weight ?? '';
+            const w = l.diet.water || 0, wg = appState.settings.waterGoal;
+            document.getElementById('dWaterGoal').textContent = wg;
+            document.getElementById('dWaterVal').textContent = w + ' ml';
+            document.getElementById('dWaterBar').style.width = Math.min(100, Math.round(w / wg * 100)) + '%';
+
+            document.getElementById('supGrid').innerHTML = SUPPLEMENTS.map(s => {
+                const ok = !!l.diet.supplements[s.key];
+                return `<button onclick="toggleSup('${s.key}')" class="flex justify-between items-center px-3.5 py-2.5 rounded-2xl text-xs font-semibold tap-active ${ok ? 'bg-[#34c759]/15 text-[#248a3d] dark:text-[#30d158]' : 'bg-[#f2f2f7] dark:bg-[#2c2c2e]'}"><span>${s.icon} ${s.label}</span><span>${ok ? '✓' : '○'}</span></button>`;
+            }).join('');
+            document.getElementById('weightInput').value = l.diet.weight ?? '';
+        }
+        function onAiCamera() { alert('📷 AI 拍照识热量（敬请期待）\n\n已预留视觉大模型 API 接口位置：后续接入 Gemini / 通义千问 / OpenAI 视觉接口后，拍一下餐盘即可自动识别菜品与热量并一键计入餐次！'); }
+        function openFoodPicker(mealKey) {
+            pickingMeal = mealKey;
+            const mLabel = (MEAL_META.find(m => m.key === mealKey) || MEAL_META[1]).label;
+            const list = FOOD_LIBRARY.filter(f => f.cat === selectedFoodCat);
+            openModal(`<div class="flex justify-between items-center"><h3 class="text-base font-bold">添加到${mLabel}（点一下累加）</h3><button onclick="closeModal()" class="text-[#007aff] text-sm font-semibold">完成</button></div>
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${FOOD_CATEGORIES.map(c => `<button onclick="selectedFoodCat='${c}';openFoodPicker('${mealKey}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 ${c === selectedFoodCat ? 'bg-[#ff9500] text-white' : 'bg-white dark:bg-[#2c2c2e]'}">${c}</button>`).join('')}</div>
+                <div class="space-y-2 max-h-[42vh] overflow-y-auto">${list.map(f => `<button onclick="pickFood('${f.id}')" class="w-full flex justify-between items-center px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#2c2c2e] text-left tap-active"><div><div class="text-xs font-bold">${f.name} <span class="font-normal text-[#8e8e93]">${f.spec}</span></div><div class="text-[11px] text-[#8e8e93]">蛋白约 ${f.protein}g</div></div><span class="text-xs font-bold text-[#d97706] num-font">+${f.kcal} 千卡</span></button>`).join('')}</div>
+                <div class="flex gap-1.5"><input id="cfName" placeholder="自定义食物名" class="flex-[2] px-3 py-2 rounded-xl bg-white dark:bg-[#2c2c2e] text-xs"><input id="cfKcal" type="number" placeholder="千卡" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#2c2c2e] text-xs"><button onclick="addCustomFood()" class="px-4 py-2 rounded-xl bg-[#ff9500] text-white text-xs font-semibold">加</button></div>`);
+        }
+        function pickFood(id) {
+            const f = FOOD_LIBRARY.find(x => x.id === id); if (!f) return;
+            getLog().diet.meals[pickingMeal].items.push({ uid: 'u_' + Date.now() + Math.random(), name: f.name, spec: f.spec, kcal: f.kcal, protein: f.protein });
+            saveState(); renderAll(); showToast(`+${f.kcal} 千卡`);
+        }
+        function addCustomFood() {
+            const name = document.getElementById('cfName').value.trim(), kcal = Number(document.getElementById('cfKcal').value) || 0;
+            if (!name || kcal <= 0) return;
+            getLog().diet.meals[pickingMeal].items.push({ uid: 'u_' + Date.now(), name, spec: '自定义', kcal, protein: 0 });
+            saveState(); renderAll(); showToast(`已添加 +${kcal} 千卡`);
+            document.getElementById('cfName').value = ''; document.getElementById('cfKcal').value = '';
+        }
+        function removeFood(m, uid) { const l = getLog(); l.diet.meals[m].items = l.diet.meals[m].items.filter(x => x.uid !== uid); saveState(); renderAll(); }
+        function addWater(ml) {
+            const l = getLog(), g = appState.settings.waterGoal, prev = l.diet.water || 0;
+            l.diet.water = Math.max(0, prev + ml); saveState(); renderAll();
+            if (ml > 0 && l.diet.water >= g && prev < g) showToast('💧 今日饮水目标达成！');
+        }
+        function toggleSup(k) { const l = getLog(); l.diet.supplements[k] = !l.diet.supplements[k]; saveState(); renderAll(); }
+        function saveWeight() {
+            const v = parseFloat(document.getElementById('weightInput').value);
+            if (isNaN(v) || v < 30 || v > 200) { showToast('请输入有效体重'); return; }
+            getLog().diet.weight = Math.round(v * 10) / 10; saveState(); renderAll(); showToast(`⚖️ 已保存 ${getLog().diet.weight} kg`);
         }
 
-        // ==================== 设置弹窗与数据备份 ====================
-        function openSettingsModal() {
-            document.getElementById('settingFloorsPerTrip').value = appState.settings.floorsPerTrip;
-            document.getElementById('settingStairsGoal').value = appState.settings.stairsGoal;
-            document.getElementById('settingWaterGoal').value = appState.settings.waterGoal;
-            document.getElementById('settingDefaultWeight').value = appState.settings.defaultWeight;
-            const modal = document.getElementById('settingsModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        // ==================== MODAL & SETTINGS ====================
+        function openModal(html) {
+            document.getElementById('modalBody').innerHTML = html;
+            const ov = document.getElementById('modalOverlay');
+            ov.classList.remove('hidden'); ov.classList.add('flex');
         }
-
-        function closeSettingsModal() {
-            const modal = document.getElementById('settingsModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        function closeModal() { const ov = document.getElementById('modalOverlay'); ov.classList.add('hidden'); ov.classList.remove('flex'); }
+        function openSettings() {
+            const s = appState.settings;
+            openModal(`<div class="flex justify-between items-center"><h3 class="text-base font-bold">目标设置与备份</h3><button onclick="closeModal()" class="text-[#007aff] text-sm font-semibold">完成</button></div>
+                <div class="bg-white dark:bg-[#2c2c2e] rounded-2xl p-4 space-y-3">
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <label>有氧目标(千卡)<input id="sgCardio" type="number" value="${s.cardioKcalGoal}" class="mt-1 w-full px-3 py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] font-bold"></label>
+                        <label>饮食预算(千卡)<input id="sgCal" type="number" value="${s.calorieGoal}" class="mt-1 w-full px-3 py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] font-bold"></label>
+                        <label>饮水目标(ml)<input id="sgWater" type="number" value="${s.waterGoal}" class="mt-1 w-full px-3 py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] font-bold"></label>
+                        <label>参考体重(kg)<input id="sgWeight" type="number" step="0.5" value="${s.defaultWeight}" class="mt-1 w-full px-3 py-2 rounded-xl bg-[#f2f2f7] dark:bg-[#1c1c1e] font-bold"></label>
+                    </div>
+                    <button onclick="saveGoals()" class="w-full py-2.5 rounded-2xl bg-[#007aff] text-white text-xs font-semibold tap-active">保存目标</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportJson()" class="py-2.5 rounded-2xl bg-white dark:bg-[#2c2c2e] text-xs font-semibold tap-active">📤 导出 JSON</button>
+                    <label class="py-2.5 rounded-2xl bg-white dark:bg-[#2c2c2e] text-xs font-semibold text-center cursor-pointer tap-active">📥 导入 JSON<input type="file" accept=".json" onchange="importJson(event)" class="hidden"></label>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="resetDay()" class="py-2.5 rounded-2xl bg-white dark:bg-[#2c2c2e] text-xs font-semibold">重置当日</button>
+                    <button onclick="clearAll()" class="py-2.5 rounded-2xl bg-[#ff2d55]/10 text-[#ff2d55] text-xs font-semibold">清空全部</button>
+                </div>`);
         }
-
-        function saveGoalSettings() {
-            appState.settings.floorsPerTrip = Math.max(1, Number(document.getElementById('settingFloorsPerTrip').value) || 14);
-            appState.settings.stairsGoal = Math.max(1, Number(document.getElementById('settingStairsGoal').value) || 4);
-            appState.settings.waterGoal = Math.max(500, Number(document.getElementById('settingWaterGoal').value) || 2250);
-            appState.settings.defaultWeight = Math.max(35, Number(document.getElementById('settingDefaultWeight').value) || 70);
-            saveState();
-            renderAll();
-            closeSettingsModal();
-            showToast('✅ 目标参数已更新');
+        function saveGoals() {
+            appState.settings.cardioKcalGoal = Math.max(50, Number(document.getElementById('sgCardio').value) || 250);
+            appState.settings.calorieGoal = Math.max(800, Number(document.getElementById('sgCal').value) || 1850);
+            appState.settings.waterGoal = Math.max(500, Number(document.getElementById('sgWater').value) || 2250);
+            appState.settings.defaultWeight = Math.max(35, Number(document.getElementById('sgWeight').value) || 70);
+            saveState(); closeModal(); renderAll(); showToast('✅ 目标已保存');
         }
-
-        function exportData() {
-            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `dorm-fitness-backup-${getTodayKey()}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('📤 已导出 JSON 备份文件');
+        function exportJson() {
+            const b = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `fitness-backup-${todayKey()}.json`; a.click();
         }
-
-        function importData(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (!parsed || typeof parsed !== 'object' || !parsed.logs) {
-                        throw new Error('格式无效');
-                    }
-                    appState = { ...createDefaultState(), ...parsed };
-                    saveState();
-                    applyTheme();
-                    renderAll();
-                    closeSettingsModal();
-                    showToast('📥 数据已成功恢复');
-                } catch (err) {
-                    showToast('❌ 导入失败：JSON 格式不正确');
-                }
+        function importJson(e) {
+            const f = e.target.files?.[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                try { const p = JSON.parse(ev.target.result); if (!p.logs) throw 0; appState = { ...defaultState(), ...p }; saveState(); closeModal(); renderAll(); showToast('📥 恢复成功'); }
+                catch { showToast('❌ JSON 无效'); }
             };
-            reader.readAsText(file);
-            event.target.value = '';
+            r.readAsText(f);
         }
+        function resetDay() { if (!confirm('确定重置当前日期？')) return; delete appState.logs[selectedDate]; saveState(); closeModal(); renderAll(); }
+        function clearAll() { if (!confirm('确定清空全部数据？')) return; localStorage.removeItem(STORAGE_KEY); appState = defaultState(); selectedDate = todayKey(); closeModal(); renderAll(); }
 
-        function resetSelectedDay() {
-            if (!confirm(`确定要清空 ${selectedDateKey} 的所有打卡记录吗？`)) return;
-            delete appState.logs[selectedDateKey];
-            saveState();
-            renderAll();
-            closeSettingsModal();
-            showToast('已重置当前日期记录');
-        }
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+        window.addEventListener('online', () => document.getElementById('offlineBanner').classList.add('hidden'));
+        window.addEventListener('offline', () => document.getElementById('offlineBanner').classList.remove('hidden'));
 
-        function clearAllData() {
-            if (!confirm('确定要清空所有历史打卡与自定义计划吗？此操作不可撤销。')) return;
-            localStorage.removeItem(STORAGE_KEY);
-            appState = createDefaultState();
-            selectedDateKey = getTodayKey();
-            applyTheme();
-            renderAll();
-            closeSettingsModal();
-            showToast('已清空全部本地数据');
-        }
-
-        // ==================== PWA 图标、Manifest 与离线支持 ====================
-        let deferredInstallPrompt = null;
-
-        function generateAppIconPng(size) {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const s = size / 128;
-
-            const grad = ctx.createLinearGradient(0, 0, size, size);
-            grad.addColorStop(0, '#312e81');
-            grad.addColorStop(1, '#0f172a');
-            const r = 28 * s;
-            ctx.beginPath();
-            ctx.moveTo(r, 0);
-            ctx.lineTo(size - r, 0);
-            ctx.quadraticCurveTo(size, 0, size, r);
-            ctx.lineTo(size, size - r);
-            ctx.quadraticCurveTo(size, size, size - r, size);
-            ctx.lineTo(r, size);
-            ctx.quadraticCurveTo(0, size, 0, size - r);
-            ctx.lineTo(0, r);
-            ctx.quadraticCurveTo(0, 0, r, 0);
-            ctx.closePath();
-            ctx.fillStyle = grad;
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(26 * s, 92 * s);
-            ctx.lineTo(46 * s, 92 * s);
-            ctx.lineTo(46 * s, 74 * s);
-            ctx.lineTo(66 * s, 74 * s);
-            ctx.lineTo(66 * s, 56 * s);
-            ctx.lineTo(86 * s, 56 * s);
-            ctx.lineTo(86 * s, 38 * s);
-            ctx.lineTo(102 * s, 38 * s);
-            ctx.strokeStyle = '#34d399';
-            ctx.lineWidth = 9 * s;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(26 * s, 34 * s, 8 * s, 20 * s);
-            ctx.fillRect(54 * s, 34 * s, 8 * s, 20 * s);
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(34 * s, 41 * s, 20 * s, 6 * s);
-
-            return canvas.toDataURL('image/png');
-        }
-
-        function initPWA() {
-            try {
-                const icon180 = generateAppIconPng(180);
-                const appleLink = document.getElementById('appleTouchIcon');
-                if (appleLink) appleLink.href = icon180;
-            } catch (e) {
-                console.warn('PWA 图标初始化跳过:', e);
-            }
-
-            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
-
-            const updateOnlineStatus = () => {
-                const banner = document.getElementById('offlineBanner');
-                if (!banner) return;
-                banner.classList.toggle('hidden', navigator.onLine);
-            };
-            window.addEventListener('online', updateOnlineStatus);
-            window.addEventListener('offline', updateOnlineStatus);
-            updateOnlineStatus();
-
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredInstallPrompt = e;
-                const installBtn = document.getElementById('pwaInstallBtn');
-                if (installBtn) installBtn.classList.remove('hidden');
-            });
-        }
-
-        async function triggerPwaInstall() {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            await deferredInstallPrompt.userChoice;
-            deferredInstallPrompt = null;
-            const installBtn = document.getElementById('pwaInstallBtn');
-            if (installBtn) installBtn.classList.add('hidden');
-        }
-
-        // ==================== 初始化 ====================
-        function renderAll() {
-            renderDateHeader();
-            renderDashboard();
-            renderStairs();
-            renderDumbbell();
-            renderDiet();
-        }
-
-        applyTheme();
-        renderAll();
-        initPWA();
+        function renderAll() { renderDashboard(); renderCardio(); renderStrength(); renderDiet(); }
+        applyTheme(); renderAll();
     </script>
 </body>
 </html>
